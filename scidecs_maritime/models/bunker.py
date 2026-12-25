@@ -40,6 +40,10 @@ class ShipBunker(models.Model):
     rob_after = fields.Float(string="On Board After (MT)", digits=QTY, readonly=True, copy=False)
     used_value = fields.Monetary(string="Value", currency_field="company_currency_id", readonly=True, copy=False, groups=COMMERCIAL,
                                  help="In company currency: lifted at its price, used at the average price on board.")
+    # For the screens: a survey loss with a minus sign. Stored, so that lists still sort on it; accounting uses used_value.
+    shown_value = fields.Monetary(string="Value With Sign", currency_field="company_currency_id", compute="_compute_shown_value", store=True,
+                                  groups=COMMERCIAL, help="In company currency: lifted at its price, used at the average price on board. "
+                                                          "Fuel found missing by a survey shows a minus sign.")
     state = fields.Selection([("draft", "Draft"), ("confirmed", "Confirmed")], string="Status", default="draft",
                              required=True, readonly=True, copy=False, tracking=True)
     move_ids = fields.One2many("account.move", "ship_bunker_id", groups="account.group_account_readonly,account.group_account_invoice")
@@ -56,6 +60,12 @@ class ShipBunker(models.Model):
     def _compute_vessel_id(self):
         for log in self:
             log.vessel_id = log.voyage_id.vessel_id or log.vessel_id
+
+    @api.depends("used_value", "kind", "quantity")
+    def _compute_shown_value(self):
+        for log in self:
+            loss = log.kind == "survey" and log.quantity < 0
+            log.shown_value = 0.0 - log.used_value if loss else log.used_value
 
     @api.depends("move_ids.state", "move_ids.payment_state")
     def _compute_booked(self):
