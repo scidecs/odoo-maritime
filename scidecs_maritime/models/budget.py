@@ -2,6 +2,7 @@
 """Vessel running-cost budgets per day and category, against posted cost."""
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import format_date
 
 from . import compat
 from .ship_mixin import ACCOUNTING
@@ -55,9 +56,11 @@ class ShipBudget(models.Model):
                              readonly=True, copy=False, tracking=True)
 
     @api.depends("vessel_id", "date_from", "date_to")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for budget in self:
-            budget.display_name = "%s %s / %s" % (budget.vessel_id.name or "", budget.date_from or "", budget.date_to or "")
+            days = [format_date(self.env, day, date_format="d MMM y") for day in (budget.date_from, budget.date_to) if day]
+            budget.display_name = ", ".join(p for p in (budget.vessel_id.name, " - ".join(days)) if p)
 
     @api.depends("date_from", "date_to")
     def _compute_days(self):
