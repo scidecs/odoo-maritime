@@ -77,7 +77,7 @@
             <xpath expr="//notebook" position="inside">
                 <page string="Spares Used" name="ship_parts" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office">
                     <field name="ship_part_ids">
-                        <list editable="bottom"><field name="product_id"/><field name="quantity"/><field name="taken"/></list>
+                        <list editable="bottom"><field name="product_id"/><field name="quantity"/><field name="taken" width="150px"/></list>
                     </field>
                     <p class="text-muted">They leave the vessel's store when the job is done.</p>
                 </page>

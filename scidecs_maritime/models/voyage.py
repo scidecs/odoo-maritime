@@ -87,6 +87,12 @@ class ShipVoyage(models.Model):
     tce = fields.Monetary(string="TCE per Day", compute="_compute_result", groups=COMMERCIAL,
                           help="Time charter equivalent: voyage result divided by voyage days.")
 
+    # For the Result tab only: the same amounts with a minus sign.
+    commission_shown = fields.Monetary(string="Address Commission Deduction", compute="_compute_shown", groups=COMMERCIAL)
+    brokerage_shown = fields.Monetary(string="Brokerage Deduction", compute="_compute_shown", groups=COMMERCIAL)
+    bunker_cost_shown = fields.Monetary(string="Bunkers Used Deduction", compute="_compute_shown", groups=COMMERCIAL)
+    port_cost_shown = fields.Monetary(string="Port Cost Deduction", compute="_compute_shown", groups=COMMERCIAL)
+
     # Ledger
     move_ids = fields.One2many("account.move", "ship_voyage_id", string="Accounting Documents", groups=ACCOUNTING)
     move_count = fields.Integer(compute="_compute_move_count", groups=ACCOUNTING)
@@ -137,6 +143,14 @@ class ShipVoyage(models.Model):
             voyage.result = (voyage.gross_freight - voyage.commission_amount - voyage.brokerage_amount + voyage.laytime_amount
                              - voyage.bunker_cost - voyage.port_cost - voyage.other_cost)
             voyage.tce = voyage.result / voyage.days if voyage.days else 0.0
+
+    @api.depends("commission_amount", "brokerage_amount", "bunker_cost", "port_cost")
+    def _compute_shown(self):
+        for voyage in self:
+            voyage.commission_shown = 0.0 - voyage.commission_amount
+            voyage.brokerage_shown = 0.0 - voyage.brokerage_amount
+            voyage.bunker_cost_shown = 0.0 - voyage.bunker_cost
+            voyage.port_cost_shown = 0.0 - voyage.port_cost
 
     def _compute_posted(self):
         totals = self.env["ship.vessel"]._ship_posted_totals("analytic_plan_voyages", self.analytic_account_id)
