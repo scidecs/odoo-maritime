@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_maritime_root" name="Maritime" sequence="90"
+              web_icon="scidecs_maritime,static/description/icon.png"
+              groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office,base.group_system"/>
+    <menuitem id="menu_ship_commercial" name="Commercial" parent="menu_scidecs_maritime_root" sequence="20"
+              groups="scidecs_maritime.group_ship_chartering,scidecs_maritime.group_ship_finance"/>
+    <menuitem id="menu_ship_operations" name="Operations" parent="menu_scidecs_maritime_root" sequence="30"/>
+    <menuitem id="menu_ship_technical" name="Technical" parent="menu_scidecs_maritime_root" sequence="40"/>
+    <menuitem id="menu_ship_crew" name="Crew" parent="menu_scidecs_maritime_root" sequence="50"/>
+    <menuitem id="menu_ship_finance" name="Accounting" parent="menu_scidecs_maritime_root" sequence="60"
+              groups="scidecs_maritime.group_ship_finance"/>
+    <menuitem id="menu_ship_config" name="Configuration" parent="menu_scidecs_maritime_root" sequence="90"
+              groups="scidecs_maritime.group_ship_office"/>
+</odoo>

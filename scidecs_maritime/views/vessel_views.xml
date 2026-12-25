@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ship_vessel_kanban" model="ir.ui.view">
+        <field name="name">ship.vessel.kanban</field>
+        <field name="model">ship.vessel</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <field name="certificate_alert_count"/>
+                <field name="spare_short_count"/>
+                <templates>
+                    <t t-name="card">
+                      <div class="row g-0">
+                        <aside t-if="record.image_128.raw_value" class="col-3 o_kanban_aside_full">
+                            <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main class="col ps-2">
+                            <div class="d-flex justify-content-between">
+                                <field name="name" class="fw-bolder fs-5"/>
+                                <field name="operation" widget="badge" decoration-success="operation == 'owned'" decoration-info="operation == 'chartered_in'" decoration-muted="operation == 'laid_up'"/>
+                            </div>
+                            <div class="text-muted"><field name="vessel_type"/><t t-if="record.imo_number.raw_value"> &#183; IMO <field name="imo_number"/></t></div>
+                            <div t-if="record.current_voyage_id.raw_value">On voyage <field name="current_voyage_id" class="fw-bold"/></div>
+                            <div t-else="" class="text-muted">No voyage underway</div>
+                            <div class="mt-1 small">
+                                <span t-attf-class="me-3 text-nowrap #{record.certificate_alert_count.raw_value ? 'text-danger fw-bold' : 'text-muted'}">Certificates due: <field name="certificate_alert_count"/></span>
+                                <span class="me-3 text-nowrap text-muted">Jobs: <field name="open_job_count"/></span>
+                                <span class="me-3 text-nowrap text-muted">Crew: <field name="crew_count"/></span>
+                                <span t-if="record.spare_short_count.raw_value" class="text-nowrap text-warning fw-bold">Spares short: <field name="spare_short_count"/></span>
+                            </div>
+                        </main>
+                      </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_ship_vessel_list" model="ir.ui.view">
+        <field name="name">ship.vessel.list</field>
+        <field name="model">ship.vessel</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="imo_number"/>
+                <field name="vessel_type"/>
+                <field name="operation"/>
+                <field name="flag_id" optional="show"/>
+                <field name="dwt" optional="show"/>
+                <field name="current_voyage_id" optional="show"/>
+                <field name="certificate_alert_count" optional="show"/>
+                <field name="posted_revenue" optional="hide"/>
+                <field name="posted_cost" optional="hide"/>
+                <field name="posted_result" optional="show"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ship_vessel_form" model="ir.ui.view">
+        <field name="name">ship.vessel.form</field>
+        <field name="model">ship.vessel</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_voyages" type="object" class="oe_stat_button" icon="fa-ship" invisible="not id">
+                            <div class="o_stat_info"><span class="o_stat_text">Voyages</span></div>
+                        </button>
+                        <button name="action_view_certificates" type="object" class="oe_stat_button" icon="fa-certificate" invisible="not id">
+                            <field name="certificate_alert_count" string="Certificates Due" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_jobs" type="object" class="oe_stat_button" icon="fa-wrench" invisible="not id">
+                            <field name="open_job_count" string="Open Jobs" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_crew" type="object" class="oe_stat_button" icon="fa-users" invisible="not id">
+                            <field name="crew_count" string="Crew On Board" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_spares" type="object" class="oe_stat_button" icon="fa-cubes" invisible="not id">
+                            <field name="spare_short_count" string="Spares Short" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_posted" type="object" class="oe_stat_button" icon="fa-bar-chart" invisible="not id"
+                                groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="posted_result" string="Posted Result" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Vessel name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identity">
+                            <field name="imo_number" placeholder="Seven digits"/>
+                            <field name="vessel_type"/>
+                            <field name="operation"/>
+                            <field name="flag_id"/>
+                            <field name="class_society"/>
+                            <field name="call_sign"/>
+                            <field name="mmsi"/>
+                            <field name="year_built" options="{'enable_formatting': false}"/>
+                        </group>
+                        <group string="Now">
+                            <field name="current_voyage_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id"/>
+                            <field name="analytic_account_id" groups="analytic.group_analytic_accounting"/>
+                            <field name="stock_location_id" groups="stock.group_stock_user"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Particulars" name="particulars">
+                            <group>
+                                <group string="Size">
+                                    <field name="dwt"/>
+                                    <field name="gross_tonnage"/>
+                                    <field name="net_tonnage"/>
+                                    <field name="teu_capacity"/>
+                                    <field name="length_overall"/>
+                                    <field name="beam"/>
+                                    <field name="draft"/>
+                                </group>
+                                <group string="Performance">
+                                    <field name="service_speed"/>
+                                    <field name="sea_consumption"/>
+                                    <field name="port_consumption"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Certificates" name="certificates">
+                            <field name="certificate_ids" context="{'default_vessel_id': id}">
+                                <list decoration-danger="status == 'expired'" decoration-warning="status == 'due'">
+                                    <field name="type_id"/>
+                                    <field name="number"/>
+                                    <field name="issue_date"/>
+                                    <field name="expiry_date"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'valid'" decoration-warning="status == 'due'" decoration-danger="status == 'expired'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="User Access" name="access" groups="scidecs_maritime.group_ship_manager">
+                            <p class="text-muted">On Board and Outside Ship Manager users see only the vessels they are listed on. Office users see every vessel.</p>
+                            <field name="user_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ship_vessel_search" model="ir.ui.view">
+        <field name="name">ship.vessel.search</field>
+        <field name="model">ship.vessel</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('imo_number', 'ilike', self), ('call_sign', 'ilike', self)]"/>
+                <field name="flag_id"/>
+                <filter name="owned" string="Owned" domain="[('operation', '=', 'owned')]"/>
+                <filter name="chartered_in" string="Chartered In" domain="[('operation', '=', 'chartered_in')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'vessel_type'}"/>
+                    <filter name="group_operation" string="Operation" context="{'group_by': 'operation'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ship_vessel" model="ir.actions.act_window">
+        <field name="name">Vessels</field>
+        <field name="res_model">ship.vessel</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first vessel</p>
+            <p>A name is enough to start. Odoo then keeps its certificates, charters, voyages, crew, maintenance and
+               profit and loss together. Add its IMO number, speed and fuel use when you have them at hand.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_vessel" name="Vessels" parent="menu_scidecs_maritime_root" action="action_ship_vessel" sequence="10"/>
+
+    <!-- Certificates -->
+    <record id="view_ship_certificate_list" model="ir.ui.view">
+        <field name="name">ship.certificate.list</field>
+        <field name="model">ship.certificate</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="company_id" column_invisible="1"/>
+                <field name="type_id"/>
+                <field name="vessel_id"/>
+                <field name="employee_id" optional="show"/>
+                <field name="number"/>
+                <field name="issue_date" optional="show"/>
+                <field name="expiry_date"/>
+                <field name="days_left" optional="show" invisible="not expiry_date"/>
+                <field name="status" widget="badge" decoration-success="status == 'valid'" decoration-warning="status == 'due'" decoration-danger="status == 'expired'"/>
+                <field name="responsible_id" widget="many2one_avatar_user" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ship_certificate_form" model="ir.ui.view">
+        <field name="name">ship.certificate.form</field>
+        <field name="model">ship.certificate</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Expired" bg_color="text-bg-danger" invisible="status != 'expired'"/>
+                    <group>
+                        <group>
+                            <field name="type_id"/>
+                            <field name="vessel_id"/>
+                            <field name="employee_id"/>
+                            <field name="number"/>
+                            <field name="issuer"/>
+                        </group>
+                        <group>
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                            <field name="alert_date"/>
+                            <field name="status" widget="badge" decoration-success="status == 'valid'" decoration-warning="status == 'due'" decoration-danger="status == 'expired'"/>
+                            <field name="responsible_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Attach the scan in the chatter. Notes, conditions, survey windows..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_ship_certificate_search" model="ir.ui.view">
+        <field name="name">ship.certificate.search</field>
+        <field name="model">ship.certificate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="type_id"/>
+                <field name="vessel_id"/>
+                <field name="number"/>
+                <filter name="expired" string="Expired" domain="[('status', '=', 'expired')]"/>
+                <filter name="due" string="Due Soon" domain="[('status', '=', 'due')]"/>
+                <separator/>
+                <filter name="vessels" string="Vessels" domain="[('vessel_id', '!=', False)]"/>
+                <filter name="crew" string="Seafarers" domain="[('vessel_id', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="group_type" string="Certificate" context="{'group_by': 'type_id'}"/>
+                    <filter name="group_expiry" string="Expiry" context="{'group_by': 'expiry_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ship_certificate" model="ir.actions.act_window">
+        <field name="name">Certificates</field>
+        <field name="res_model">ship.certificate</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a certificate and forget the calendar</p>
+            <p>The person responsible gets a to-do before each certificate expires. How early is set per certificate type.</p>
+        </field>
+    </record>
+    <record id="view_ship_certificate_calendar" model="ir.ui.view">
+        <field name="name">ship.certificate.calendar</field>
+        <field name="model">ship.certificate</field>
+        <field name="arch" type="xml">
+            <calendar date_start="expiry_date" color="vessel_id" mode="month">
+                <field name="vessel_id" filters="1"/>
+                <field name="status"/>
+            </calendar>
+        </field>
+    </record>
+    <menuitem id="menu_ship_certificate" name="Certificates" parent="menu_scidecs_maritime_root" action="action_ship_certificate" sequence="15"/>
+
+    <record id="view_ship_certificate_type_list" model="ir.ui.view">
+        <field name="name">ship.certificate.type.list</field>
+        <field name="model">ship.certificate.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="used_for"/>
+                <field name="validity_months"/>
+                <field name="alert_days"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ship_certificate_type" model="ir.actions.act_window">
+        <field name="name">Certificate Types</field>
+        <field name="res_model">ship.certificate.type</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <menuitem id="menu_ship_certificate_type" name="Certificate Types" parent="menu_ship_config" action="action_ship_certificate_type" sequence="20"/>
+
+    <!-- Ports -->
+    <record id="view_ship_port_list" model="ir.ui.view">
+        <field name="name">ship.port.list</field>
+        <field name="model">ship.port</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="name"/>
+                <field name="unlocode"/>
+                <field name="country_id"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ship_port" model="ir.actions.act_window">
+        <field name="name">Ports</field>
+        <field name="res_model">ship.port</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the ports you call at</p></field>
+    </record>
+    <menuitem id="menu_ship_port" name="Ports" parent="menu_ship_config" action="action_ship_port" sequence="10"/>
+</odoo>
