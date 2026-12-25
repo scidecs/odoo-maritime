@@ -156,7 +156,23 @@ class ScidecsUsage(models.AbstractModel):
     @api.model
     def _stats(self):
         """Record counts for this app. Never names, amounts or other business data."""
-        return {}
+        return {
+            "vessels": self._count("ship.vessel"),
+            "vessels_by_operation": self._count_by("ship.vessel", "operation"),
+            "certificates": self._count("ship.certificate"),
+            "charters_by_type": self._count_by("ship.charter", "charter_type"),
+            "hire_statements": self._count("ship.hire"),
+            "estimates": self._count("ship.estimate"),
+            "voyages_by_state": self._count_by("ship.voyage", "state"),
+            "port_costs": self._count("ship.port.cost"),
+            "bunker_logs": self._count("ship.bunker"),
+            "laytime": self._count("ship.laytime"),
+            "maintenance_plans": self._count("ship.maintenance.plan"),
+            "spares": self._count("ship.spare"),
+            "requests": self._count("ship.requisition"),
+            "crew_assignments": self._count("ship.crew.assignment"),
+            "budgets": self._count("ship.budget"),
+        }
 
     # ------------------------------------------------------------------ payload
     @api.model

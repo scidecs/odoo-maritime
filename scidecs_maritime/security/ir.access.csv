@@ -1,2 +1,127 @@
 id,name,model_id,group_id/id,operation,domain
 access_ship_usage_settings,ship.usage.settings,ship.usage.settings,base.group_system,crud,
+access_ship_port_o,ship.port onboard,ship.port,group_ship_onboard,r,
+access_ship_port_f,ship.port office,ship.port,group_ship_office,r,
+access_ship_port_c,ship.port chartering,ship.port,group_ship_chartering,crud,
+access_ship_port_t,ship.port technical,ship.port,group_ship_technical,crud,
+access_ship_port_m,ship.port manager,ship.port,group_ship_manager,crud,
+access_ship_vessel_o,ship.vessel onboard,ship.vessel,group_ship_onboard,r,
+access_ship_vessel_f,ship.vessel office,ship.vessel,group_ship_office,r,
+access_ship_vessel_c,ship.vessel chartering,ship.vessel,group_ship_chartering,cru,
+access_ship_vessel_t,ship.vessel technical,ship.vessel,group_ship_technical,cru,
+access_ship_vessel_m,ship.vessel manager,ship.vessel,group_ship_manager,crud,
+access_ship_certificate_type_o,ship.certificate.type onboard,ship.certificate.type,group_ship_onboard,r,
+access_ship_certificate_type_f,ship.certificate.type office,ship.certificate.type,group_ship_office,r,
+access_ship_certificate_type_t,ship.certificate.type technical,ship.certificate.type,group_ship_technical,crud,
+access_ship_certificate_type_w,ship.certificate.type crewing,ship.certificate.type,group_ship_crewing,crud,
+access_ship_certificate_o,ship.certificate onboard,ship.certificate,group_ship_onboard,r,
+access_ship_certificate_s,ship.certificate shipmanager,ship.certificate,group_ship_shipmanager,cru,
+access_ship_certificate_f,ship.certificate office,ship.certificate,group_ship_office,r,
+access_ship_certificate_t,ship.certificate technical,ship.certificate,group_ship_technical,crud,
+access_ship_certificate_w,ship.certificate crewing,ship.certificate,group_ship_crewing,crud,
+access_ship_charter_c,ship.charter chartering,ship.charter,group_ship_chartering,crud,
+access_ship_charter_a,ship.charter finance,ship.charter,group_ship_finance,r,
+access_ship_offhire_c,ship.offhire chartering,ship.offhire,group_ship_chartering,crud,
+access_ship_offhire_a,ship.offhire finance,ship.offhire,group_ship_finance,r,
+access_ship_hire_c,ship.hire chartering,ship.hire,group_ship_chartering,crud,
+access_ship_hire_a,ship.hire finance,ship.hire,group_ship_finance,cru,
+access_ship_hire_line_c,ship.hire.line chartering,ship.hire.line,group_ship_chartering,crud,
+access_ship_hire_line_a,ship.hire.line finance,ship.hire.line,group_ship_finance,crud,
+access_ship_estimate_c,ship.estimate chartering,ship.estimate,group_ship_chartering,crud,
+access_ship_voyage_o,ship.voyage onboard,ship.voyage,group_ship_onboard,r,
+access_ship_voyage_f,ship.voyage office,ship.voyage,group_ship_office,r,
+access_ship_voyage_c,ship.voyage chartering,ship.voyage,group_ship_chartering,crud,
+access_ship_voyage_a,ship.voyage finance,ship.voyage,group_ship_finance,ru,
+access_ship_port_call_o,ship.port.call onboard,ship.port.call,group_ship_onboard,cru,
+access_ship_port_call_f,ship.port.call office,ship.port.call,group_ship_office,r,
+access_ship_port_call_c,ship.port.call chartering,ship.port.call,group_ship_chartering,crud,
+access_ship_port_cost_c,ship.port.cost chartering,ship.port.cost,group_ship_chartering,crud,
+access_ship_port_cost_a,ship.port.cost finance,ship.port.cost,group_ship_finance,crud,
+access_ship_port_cost_line_c,ship.port.cost.line chartering,ship.port.cost.line,group_ship_chartering,crud,
+access_ship_port_cost_line_a,ship.port.cost.line finance,ship.port.cost.line,group_ship_finance,crud,
+access_ship_bunker_o,ship.bunker onboard,ship.bunker,group_ship_onboard,crud,
+access_ship_bunker_f,ship.bunker office,ship.bunker,group_ship_office,r,
+access_ship_bunker_c,ship.bunker chartering,ship.bunker,group_ship_chartering,crud,
+access_ship_bunker_t,ship.bunker technical,ship.bunker,group_ship_technical,crud,
+access_ship_bunker_a,ship.bunker finance,ship.bunker,group_ship_finance,ru,
+access_ship_laytime_c,ship.laytime chartering,ship.laytime,group_ship_chartering,crud,
+access_ship_laytime_a,ship.laytime finance,ship.laytime,group_ship_finance,r,
+access_ship_laytime_line_c,ship.laytime.line chartering,ship.laytime.line,group_ship_chartering,crud,
+access_ship_laytime_line_a,ship.laytime.line finance,ship.laytime.line,group_ship_finance,r,
+access_ship_rank_o,ship.rank onboard,ship.rank,group_ship_onboard,r,
+access_ship_rank_f,ship.rank office,ship.rank,group_ship_office,r,
+access_ship_rank_w,ship.rank crewing,ship.rank,group_ship_crewing,crud,
+access_ship_crew_assignment_o,ship.crew.assignment onboard,ship.crew.assignment,group_ship_onboard,r,
+access_ship_crew_assignment_f,ship.crew.assignment office,ship.crew.assignment,group_ship_office,r,
+access_ship_crew_assignment_w,ship.crew.assignment crewing,ship.crew.assignment,group_ship_crewing,crud,
+access_ship_running_hours_o,ship.running.hours onboard,ship.running.hours,group_ship_onboard,cru,
+access_ship_running_hours_f,ship.running.hours office,ship.running.hours,group_ship_office,r,
+access_ship_running_hours_t,ship.running.hours technical,ship.running.hours,group_ship_technical,crud,
+access_ship_maintenance_plan_o,ship.maintenance.plan onboard,ship.maintenance.plan,group_ship_onboard,r,
+access_ship_maintenance_plan_s,ship.maintenance.plan shipmanager,ship.maintenance.plan,group_ship_shipmanager,cru,
+access_ship_maintenance_plan_f,ship.maintenance.plan office,ship.maintenance.plan,group_ship_office,r,
+access_ship_maintenance_plan_t,ship.maintenance.plan technical,ship.maintenance.plan,group_ship_technical,crud,
+access_ship_request_part_o,ship.request.part onboard,ship.request.part,group_ship_onboard,crud,
+access_ship_request_part_f,ship.request.part office,ship.request.part,group_ship_office,r,
+access_ship_request_part_t,ship.request.part technical,ship.request.part,group_ship_technical,crud,
+access_ship_spare_o,ship.spare onboard,ship.spare,group_ship_onboard,r,
+access_ship_spare_s,ship.spare shipmanager,ship.spare,group_ship_shipmanager,cru,
+access_ship_spare_f,ship.spare office,ship.spare,group_ship_office,r,
+access_ship_spare_t,ship.spare technical,ship.spare,group_ship_technical,crud,
+access_ship_requisition_o,ship.requisition onboard,ship.requisition,group_ship_onboard,crud,
+access_ship_requisition_f,ship.requisition office,ship.requisition,group_ship_office,r,
+access_ship_requisition_t,ship.requisition technical,ship.requisition,group_ship_technical,crud,
+access_ship_requisition_line_o,ship.requisition.line onboard,ship.requisition.line,group_ship_onboard,crud,
+access_ship_requisition_line_f,ship.requisition.line office,ship.requisition.line,group_ship_office,r,
+access_ship_requisition_line_t,ship.requisition.line technical,ship.requisition.line,group_ship_technical,crud,
+access_ship_cost_category_t,ship.cost.category technical,ship.cost.category,group_ship_technical,r,
+access_ship_cost_category_a,ship.cost.category finance,ship.cost.category,group_ship_finance,crud,
+access_ship_cost_category_m,ship.cost.category manager,ship.cost.category,group_ship_manager,crud,
+access_ship_budget_t,ship.budget technical,ship.budget,group_ship_technical,r,
+access_ship_budget_a,ship.budget finance,ship.budget,group_ship_finance,crud,
+access_ship_budget_m,ship.budget manager,ship.budget,group_ship_manager,crud,
+access_ship_budget_line_t,ship.budget.line technical,ship.budget.line,group_ship_technical,r,
+access_ship_budget_line_a,ship.budget.line finance,ship.budget.line,group_ship_finance,crud,
+access_ship_budget_line_m,ship.budget.line manager,ship.budget.line,group_ship_manager,crud,
+access_ship_cutoff_a,ship.cutoff finance,ship.cutoff,group_ship_finance,crud,
+access_ship_cutoff_line_a,ship.cutoff.line finance,ship.cutoff.line,group_ship_finance,crud,
+rule_ship_vessel_company,ship.vessel: multi-company,ship.vessel,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_certificate_company,ship.certificate: multi-company,ship.certificate,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_charter_company,ship.charter: multi-company,ship.charter,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_offhire_company,ship.offhire: multi-company,ship.offhire,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_hire_company,ship.hire: multi-company,ship.hire,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_hire_line_company,ship.hire.line: multi-company,ship.hire.line,,crud,"[('statement_id.company_id', 'in', company_ids)]"
+rule_ship_estimate_company,ship.estimate: multi-company,ship.estimate,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_voyage_company,ship.voyage: multi-company,ship.voyage,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_port_call_company,ship.port.call: multi-company,ship.port.call,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_port_cost_company,ship.port.cost: multi-company,ship.port.cost,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_port_cost_line_company,ship.port.cost.line: multi-company,ship.port.cost.line,,crud,"[('account_id.company_id', 'in', company_ids)]"
+rule_ship_bunker_company,ship.bunker: multi-company,ship.bunker,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_laytime_company,ship.laytime: multi-company,ship.laytime,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_laytime_line_company,ship.laytime.line: multi-company,ship.laytime.line,,crud,"[('laytime_id.company_id', 'in', company_ids)]"
+rule_ship_crew_assignment_company,ship.crew.assignment: multi-company,ship.crew.assignment,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_running_hours_company,ship.running.hours: multi-company,ship.running.hours,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_maintenance_plan_company,ship.maintenance.plan: multi-company,ship.maintenance.plan,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_request_part_company,ship.request.part: multi-company,ship.request.part,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_spare_company,ship.spare: multi-company,ship.spare,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_requisition_company,ship.requisition: multi-company,ship.requisition,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_requisition_line_company,ship.requisition.line: multi-company,ship.requisition.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_budget_company,ship.budget: multi-company,ship.budget,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_budget_line_company,ship.budget.line: multi-company,ship.budget.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_ship_vessel_own,ship.vessel: assigned vessels,ship.vessel,,crud,"[('id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_voyage_own,ship.voyage: assigned vessels,ship.voyage,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_port_call_own,ship.port.call: assigned vessels,ship.port.call,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_bunker_own,ship.bunker: assigned vessels,ship.bunker,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_crew_assignment_own,ship.crew.assignment: assigned vessels,ship.crew.assignment,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_running_hours_own,ship.running.hours: assigned vessels,ship.running.hours,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_maintenance_plan_own,ship.maintenance.plan: assigned vessels,ship.maintenance.plan,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_request_part_own,ship.request.part: assigned vessels,ship.request.part,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_spare_own,ship.spare: assigned vessels,ship.spare,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_requisition_own,ship.requisition: assigned vessels,ship.requisition,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_requisition_line_own,ship.requisition.line: assigned vessels,ship.requisition.line,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_ship_certificate_own,"ship.certificate: assigned vessels, crew certificates for crewing only",ship.certificate,,crud,"[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)] if user.has_group('scidecs_maritime.group_ship_crewing') else [('vessel_id', '!=', False)]"
+rule_equipment_own,maintenance.equipment: assigned vessels,maintenance.equipment,,crud,"['|', ('ship_vessel_id', '=', False), ('ship_vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]"
+rule_equipment_onboard,Maritime on board: equipment of assigned vessels,maintenance.equipment,group_ship_onboard,r,"[('ship_vessel_id', 'in', user.ship_vessel_ids.ids)]"
+rule_equipment_office,Maritime office: equipment of vessels,maintenance.equipment,group_ship_office,r,"[('ship_vessel_id', '!=', False)]"
+rule_request_onboard,Maritime on board: jobs of assigned vessels,maintenance.request,group_ship_onboard,cru,"[('ship_vessel_id', 'in', user.ship_vessel_ids.ids)]"
+rule_request_office,Maritime office: jobs of vessels,maintenance.request,group_ship_office,r,"[('ship_vessel_id', '!=', False)]"

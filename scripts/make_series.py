@@ -32,8 +32,13 @@ if series == "17":  # list views were called tree, and env._ and <chatter/> did 
         t = re.sub(r'(<field name="view_mode">)([^<]*)(</field>)', modes, t)
         t = re.sub(r'(\b(?:mode|view_mode)=")([^"]*)(")', modes, t)
         t = re.sub(r'(\bexpr=")([^"]*)(")', lambda m: m.group(1) + re.sub(r"(/)list\b", r"\1tree", m.group(2)) + m.group(3), t)
-        t = re.sub(r"<chatter\b[^>]*/>", '<div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>', t)
-        t = t.replace('t-name="card"', 't-name="kanban-box"')
+        t = re.sub(r"<chatter\b[^>]*/>", '<div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>', t)
+        # In 17 a card opens its record only from an element with this class.
+        t = re.sub(r'<t t-name="card">(.*?)</t>(\s*</templates>)',
+                   r'<t t-name="kanban-box"><div class="oe_kanban_global_click">\1</div></t>\2', t, flags=re.S)
+        # Until 17 a scheduled job stops after "numbercall" runs, one by default.
+        if "numbercall" not in t:
+            t = re.sub(r'(<field name="interval_type">\w+</field>)', r'\1<field name="numbercall">-1</field>', t)
         if t != o:
             f.write_text(t)
     for f in mod.rglob("*.py"):
@@ -45,6 +50,12 @@ if series == "17":  # list views were called tree, and env._ and <chatter/> did 
             t = re.sub(r"^(from odoo|import )", r"from odoo import _\n\1", t, count=1, flags=re.M)
         if t != o:
             f.write_text(t)
+if series in ("17", "18"):  # privileges and the user_ids name came with 19; before that groups were listed by category
+    f = mod / "security/groups.xml"
+    t = f.read_text()
+    t = re.sub(r'\n    <record id="\w+" model="res\.groups\.privilege">.*?</record>', "", t, flags=re.S)
+    t = re.sub(r'<field name="privilege_id" ref="\w+"/>', '<field name="category_id" ref="module_category_maritime"/>', t)
+    f.write_text(t.replace('<field name="user_ids"', '<field name="users"'))
 over = root / "overlays" / series
 if over.is_dir():
     shutil.copytree(over, dest, dirs_exist_ok=True)

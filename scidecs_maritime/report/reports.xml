@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_hire" model="ir.actions.report">
+        <field name="name">Hire Statement</field>
+        <field name="model">ship.hire</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_maritime.report_hire</field>
+        <field name="print_report_name">'Hire statement %s' % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_ship_hire"/>
+    </record>
+    <record id="action_report_laytime" model="ir.actions.report">
+        <field name="name">Laytime Calculation</field>
+        <field name="model">ship.laytime</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_maritime.report_laytime</field>
+        <field name="print_report_name">'Laytime %s' % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_ship_laytime"/>
+    </record>
+
+    <template id="report_hire">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Hire Statement <span t-field="o.name"/></h2>
+                        <p t-if="o.state == 'draft'"><b>Draft</b></p>
+                        <div class="row mb-3">
+                            <div class="col-6"><b>Vessel</b><div t-field="o.vessel_id.name"/><b>Counterparty</b><div t-field="o.partner_id.name"/></div>
+                            <div class="col-6"><b>Charter</b><div t-field="o.charter_id.name"/><b>Period (UTC)</b>
+                                <div><span t-out="o.period_start.strftime('%d %b %Y %H:%M')"/> to <span t-out="o.period_end.strftime('%d %b %Y %H:%M')"/></div></div>
+                        </div>
+                        <table class="table table-sm">
+                            <thead><tr><th>Item</th><th class="text-end">Quantity</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody>
+                                <tr><td>Hire at <span t-field="o.daily_rate"/> per day</td><td class="text-end"><span t-out="'%.5f' % o.days"/> days</td><td class="text-end"><span t-field="o.gross_hire"/></td></tr>
+                                <tr t-foreach="o.offhire_ids" t-as="off">
+                                    <td>Off-hire: <span t-field="off.reason"/>, <span t-out="off.start_date.strftime('%d %b %H:%M')"/> to <span t-out="off.end_date.strftime('%d %b %H:%M')"/></td>
+                                    <td class="text-end"><span t-out="'%.2f' % off.hours"/> h</td><td/>
+                                </tr>
+                                <tr t-if="o.offhire_amount"><td>Off-hire deducted</td><td class="text-end"><span t-out="'%.2f' % o.offhire_hours"/> h</td><td class="text-end">-<span t-field="o.offhire_amount"/></td></tr>
+                                <tr t-if="o.commission_amount"><td>Address commission <span t-field="o.address_commission_pct"/>%</td><td/><td class="text-end">-<span t-field="o.commission_amount"/></td></tr>
+                                <tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.name"/></td><td/><td class="text-end"><span t-field="line.amount"/></td></tr>
+                            </tbody>
+                            <tfoot><tr><th>Net hire</th><th/><th class="text-end"><span t-field="o.net_hire"/></th></tr></tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_laytime">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Laytime Calculation <span t-field="o.name"/></h2>
+                        <p t-if="o.state == 'draft'"><b>Draft</b></p>
+                        <div class="row mb-3">
+                            <div class="col-6"><b>Vessel and voyage</b><div t-field="o.voyage_id.display_name"/><b>Counterparty</b><div t-field="o.partner_id.name"/></div>
+                            <div class="col-6"><b>Time allowed</b><div><span t-out="'%.2f' % o.allowed_hours"/> h</div>
+                                <b>Rates per day</b><div>Demurrage <span t-field="o.demurrage_rate"/>, despatch <span t-field="o.despatch_rate"/></div></div>
+                        </div>
+                        <table class="table table-sm">
+                            <thead><tr><th>From (UTC)</th><th>To (UTC)</th><th>Event</th><th class="text-end">Hours</th><th class="text-end">Counts</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td t-out="line.start_date.strftime('%d %b %Y %H:%M')"/><td t-out="line.end_date.strftime('%d %b %Y %H:%M')"/><td><span t-field="line.name"/></td>
+                                    <td class="text-end" t-out="'%.2f' % line.hours"/><td class="text-end"><span t-out="'%g' % line.count_pct"/>%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="o.once_on_demurrage">Once on demurrage, always on demurrage: after the time allowed is used, all time counts.</p>
+                        <table class="table table-sm w-50 ms-auto">
+                            <tr><td>Time counted</td><td class="text-end"><span t-out="'%.2f' % o.counted_hours"/> h</td></tr>
+                            <tr><td>Over (saved)</td><td class="text-end"><span t-out="'%.2f' % o.balance_hours"/> h</td></tr>
+                            <tr><th><span t-field="o.result"/></th><th class="text-end"><span t-field="o.amount"/></th></tr>
+                            <tr t-if="o.state == 'agreed' and o.agreed_amount != o.amount"><th>Agreed</th><th class="text-end"><span t-field="o.agreed_amount"/></th></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

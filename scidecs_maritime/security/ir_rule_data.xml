@@ -1,3 +1,224 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/make_access.py -->
 <odoo>
+    <record id="rule_ship_vessel_company" model="ir.rule">
+        <field name="name">ship.vessel: multi-company</field>
+        <field name="model_id" ref="model_ship_vessel"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_certificate_company" model="ir.rule">
+        <field name="name">ship.certificate: multi-company</field>
+        <field name="model_id" ref="model_ship_certificate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_charter_company" model="ir.rule">
+        <field name="name">ship.charter: multi-company</field>
+        <field name="model_id" ref="model_ship_charter"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_offhire_company" model="ir.rule">
+        <field name="name">ship.offhire: multi-company</field>
+        <field name="model_id" ref="model_ship_offhire"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_hire_company" model="ir.rule">
+        <field name="name">ship.hire: multi-company</field>
+        <field name="model_id" ref="model_ship_hire"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_hire_line_company" model="ir.rule">
+        <field name="name">ship.hire.line: multi-company</field>
+        <field name="model_id" ref="model_ship_hire_line"/>
+        <field name="domain_force">[('statement_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_estimate_company" model="ir.rule">
+        <field name="name">ship.estimate: multi-company</field>
+        <field name="model_id" ref="model_ship_estimate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_voyage_company" model="ir.rule">
+        <field name="name">ship.voyage: multi-company</field>
+        <field name="model_id" ref="model_ship_voyage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_port_call_company" model="ir.rule">
+        <field name="name">ship.port.call: multi-company</field>
+        <field name="model_id" ref="model_ship_port_call"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_port_cost_company" model="ir.rule">
+        <field name="name">ship.port.cost: multi-company</field>
+        <field name="model_id" ref="model_ship_port_cost"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_port_cost_line_company" model="ir.rule">
+        <field name="name">ship.port.cost.line: multi-company</field>
+        <field name="model_id" ref="model_ship_port_cost_line"/>
+        <field name="domain_force">[('account_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_bunker_company" model="ir.rule">
+        <field name="name">ship.bunker: multi-company</field>
+        <field name="model_id" ref="model_ship_bunker"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_laytime_company" model="ir.rule">
+        <field name="name">ship.laytime: multi-company</field>
+        <field name="model_id" ref="model_ship_laytime"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_laytime_line_company" model="ir.rule">
+        <field name="name">ship.laytime.line: multi-company</field>
+        <field name="model_id" ref="model_ship_laytime_line"/>
+        <field name="domain_force">[('laytime_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_crew_assignment_company" model="ir.rule">
+        <field name="name">ship.crew.assignment: multi-company</field>
+        <field name="model_id" ref="model_ship_crew_assignment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_running_hours_company" model="ir.rule">
+        <field name="name">ship.running.hours: multi-company</field>
+        <field name="model_id" ref="model_ship_running_hours"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_maintenance_plan_company" model="ir.rule">
+        <field name="name">ship.maintenance.plan: multi-company</field>
+        <field name="model_id" ref="model_ship_maintenance_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_request_part_company" model="ir.rule">
+        <field name="name">ship.request.part: multi-company</field>
+        <field name="model_id" ref="model_ship_request_part"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_spare_company" model="ir.rule">
+        <field name="name">ship.spare: multi-company</field>
+        <field name="model_id" ref="model_ship_spare"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_requisition_company" model="ir.rule">
+        <field name="name">ship.requisition: multi-company</field>
+        <field name="model_id" ref="model_ship_requisition"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_requisition_line_company" model="ir.rule">
+        <field name="name">ship.requisition.line: multi-company</field>
+        <field name="model_id" ref="model_ship_requisition_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_budget_company" model="ir.rule">
+        <field name="name">ship.budget: multi-company</field>
+        <field name="model_id" ref="model_ship_budget"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_budget_line_company" model="ir.rule">
+        <field name="name">ship.budget.line: multi-company</field>
+        <field name="model_id" ref="model_ship_budget_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_ship_vessel_own" model="ir.rule">
+        <field name="name">ship.vessel: assigned vessels</field>
+        <field name="model_id" ref="model_ship_vessel"/>
+        <field name="domain_force">[('id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_voyage_own" model="ir.rule">
+        <field name="name">ship.voyage: assigned vessels</field>
+        <field name="model_id" ref="model_ship_voyage"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_port_call_own" model="ir.rule">
+        <field name="name">ship.port.call: assigned vessels</field>
+        <field name="model_id" ref="model_ship_port_call"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_bunker_own" model="ir.rule">
+        <field name="name">ship.bunker: assigned vessels</field>
+        <field name="model_id" ref="model_ship_bunker"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_crew_assignment_own" model="ir.rule">
+        <field name="name">ship.crew.assignment: assigned vessels</field>
+        <field name="model_id" ref="model_ship_crew_assignment"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_running_hours_own" model="ir.rule">
+        <field name="name">ship.running.hours: assigned vessels</field>
+        <field name="model_id" ref="model_ship_running_hours"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_maintenance_plan_own" model="ir.rule">
+        <field name="name">ship.maintenance.plan: assigned vessels</field>
+        <field name="model_id" ref="model_ship_maintenance_plan"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_request_part_own" model="ir.rule">
+        <field name="name">ship.request.part: assigned vessels</field>
+        <field name="model_id" ref="model_ship_request_part"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_spare_own" model="ir.rule">
+        <field name="name">ship.spare: assigned vessels</field>
+        <field name="model_id" ref="model_ship_spare"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_requisition_own" model="ir.rule">
+        <field name="name">ship.requisition: assigned vessels</field>
+        <field name="model_id" ref="model_ship_requisition"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_requisition_line_own" model="ir.rule">
+        <field name="name">ship.requisition.line: assigned vessels</field>
+        <field name="model_id" ref="model_ship_requisition_line"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_ship_certificate_own" model="ir.rule">
+        <field name="name">ship.certificate: assigned vessels, crew certificates for crewing only</field>
+        <field name="model_id" ref="model_ship_certificate"/>
+        <field name="domain_force">[('vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)] if user.has_group('scidecs_maritime.group_ship_crewing') else [('vessel_id', '!=', False)]</field>
+    </record>
+    <record id="rule_equipment_own" model="ir.rule">
+        <field name="name">maintenance.equipment: assigned vessels</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">['|', ('ship_vessel_id', '=', False), ('ship_vessel_id', 'in', user.ship_vessel_ids.ids)] if user.ship_restricted else [(1, '=', 1)]</field>
+    </record>
+    <record id="rule_equipment_onboard" model="ir.rule">
+        <field name="name">Maritime on board: equipment of assigned vessels</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[('ship_vessel_id', 'in', user.ship_vessel_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_ship_onboard'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_equipment_office" model="ir.rule">
+        <field name="name">Maritime office: equipment of vessels</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[('ship_vessel_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('group_ship_office'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_request_onboard" model="ir.rule">
+        <field name="name">Maritime on board: jobs of assigned vessels</field>
+        <field name="model_id" ref="maintenance.model_maintenance_request"/>
+        <field name="domain_force">[('ship_vessel_id', 'in', user.ship_vessel_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_ship_onboard'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_request_office" model="ir.rule">
+        <field name="name">Maritime office: jobs of vessels</field>
+        <field name="model_id" ref="maintenance.model_maintenance_request"/>
+        <field name="domain_force">[('ship_vessel_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('group_ship_office'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>
