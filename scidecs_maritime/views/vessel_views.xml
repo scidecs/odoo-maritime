@@ -10,7 +10,7 @@
                 <templates>
                     <t t-name="card">
                       <div class="row g-0">
-                        <aside class="col-3 o_kanban_aside_full">
+                        <aside t-if="record.image_128.raw_value" class="col-3 o_kanban_aside_full">
                             <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover'}"/>
                         </aside>
                         <main class="col ps-2">
@@ -18,14 +18,14 @@
                                 <field name="name" class="fw-bolder fs-5"/>
                                 <field name="operation" widget="badge" decoration-success="operation == 'owned'" decoration-info="operation == 'chartered_in'" decoration-muted="operation == 'laid_up'"/>
                             </div>
-                            <div class="text-muted"><field name="vessel_type"/> <t t-if="record.imo_number.raw_value">, IMO <field name="imo_number"/></t></div>
+                            <div class="text-muted"><field name="vessel_type"/><t t-if="record.imo_number.raw_value"> &#183; IMO <field name="imo_number"/></t></div>
                             <div t-if="record.current_voyage_id.raw_value">On voyage <field name="current_voyage_id" class="fw-bold"/></div>
                             <div t-else="" class="text-muted">No voyage underway</div>
                             <div class="mt-1 small">
-                                <span t-attf-class="me-3 #{record.certificate_alert_count.raw_value ? 'text-danger fw-bold' : 'text-muted'}"><field name="certificate_alert_count"/> certificates due</span>
-                                <span class="me-3 text-muted"><field name="open_job_count"/> open jobs</span>
-                                <span class="me-3 text-muted"><field name="crew_count"/> crew</span>
-                                <span t-if="record.spare_short_count.raw_value" class="text-warning fw-bold"><field name="spare_short_count"/> spares short</span>
+                                <span t-attf-class="me-3 text-nowrap #{record.certificate_alert_count.raw_value ? 'text-danger fw-bold' : 'text-muted'}">Certificates due: <field name="certificate_alert_count"/></span>
+                                <span class="me-3 text-nowrap text-muted">Jobs: <field name="open_job_count"/></span>
+                                <span class="me-3 text-nowrap text-muted">Crew: <field name="crew_count"/></span>
+                                <span t-if="record.spare_short_count.raw_value" class="text-nowrap text-warning fw-bold">Spares short: <field name="spare_short_count"/></span>
                             </div>
                         </main>
                       </div>
@@ -101,7 +101,7 @@
                             <field name="class_society"/>
                             <field name="call_sign"/>
                             <field name="mmsi"/>
-                            <field name="year_built" options="{'format': false}"/>
+                            <field name="year_built" options="{'enable_formatting': false}"/>
                         </group>
                         <group string="Now">
                             <field name="current_voyage_id"/>

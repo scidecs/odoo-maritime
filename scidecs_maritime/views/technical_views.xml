@@ -20,10 +20,10 @@
                 <field name="vessel_id"/>
                 <field name="equipment_id"/>
                 <field name="name"/>
-                <field name="interval_months" optional="show"/>
-                <field name="interval_hours" optional="show"/>
+                <field name="interval_months" string="Months" invisible="not interval_months" optional="show"/>
+                <field name="interval_hours" string="Run Hours" invisible="not interval_hours" optional="show"/>
                 <field name="current_hours" optional="show"/>
-                <field name="next_hours"/>
+                <field name="next_hours" invisible="not interval_hours"/>
                 <field name="next_date"/>
                 <field name="status" widget="badge" decoration-success="status == 'ok'" decoration-warning="status == 'due'" decoration-danger="status == 'overdue'"/>
             </list>

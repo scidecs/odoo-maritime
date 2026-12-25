@@ -6,16 +6,16 @@
         <field name="arch" type="xml">
             <list>
                 <field name="company_id" column_invisible="1"/>
-                <field name="name"/>
+                <field name="name" width="130px"/>
                 <field name="vessel_id"/>
                 <field name="charterer_id" optional="show"/>
-                <field name="cargo" optional="show"/>
+                <field name="cargo" optional="hide"/>
                 <field name="load_port_id"/>
                 <field name="discharge_port_id"/>
                 <field name="commenced"/>
                 <field name="days" optional="show"/>
                 <field name="result" optional="show"/>
-                <field name="tce" optional="show"/>
+                <field name="tce" invisible="state == 'underway'" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="state" widget="badge" decoration-info="state == 'underway'" decoration-success="state in ('completed', 'closed')" decoration-muted="state == 'cancel'"/>
             </list>
@@ -75,7 +75,7 @@
                             <field name="port_call_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
-                                    <field name="port_id"/>
+                                    <field name="port_id" width="170px"/>
                                     <field name="purpose"/>
                                     <field name="eta" optional="show"/>
                                     <field name="arrived"/>
@@ -113,7 +113,7 @@
                                     <field name="kind"/>
                                     <field name="grade"/>
                                     <field name="quantity"/>
-                                    <field name="rob_after"/>
+                                    <field name="rob_after" string="On Board"/>
                                     <field name="used_value"/>
                                     <field name="company_currency_id" column_invisible="1"/>
                                     <field name="state" widget="badge"/>
@@ -145,7 +145,8 @@
                                     <field name="port_cost"/>
                                     <field name="other_cost"/>
                                     <field name="result" class="fw-bold"/>
-                                    <field name="tce" class="fw-bold"/>
+                                    <field name="tce" class="fw-bold" invisible="state == 'underway'"/>
+                                    <div class="text-muted" colspan="2" invisible="state != 'underway'">So far. The TCE per day shows when the voyage is completed.</div>
                                 </group>
                                 <group>
                                     <group string="Estimate" colspan="2">
@@ -327,16 +328,16 @@
                 <header><button name="action_confirm" string="Confirm" type="object"/></header>
                 <field name="date"/>
                 <field name="vessel_id"/>
-                <field name="voyage_id" optional="show"/>
+                <field name="voyage_id" optional="hide"/>
                 <field name="kind"/>
                 <field name="grade"/>
                 <field name="quantity"/>
-                <field name="price" optional="show"/>
-                <field name="rob_after"/>
+                <field name="price" invisible="kind != 'lift'" optional="show"/>
+                <field name="rob_after" string="On Board"/>
                 <field name="used_value" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_currency_id" column_invisible="1"/>
-                <field name="booked" optional="show" groups="scidecs_maritime.group_ship_finance"/>
+                <field name="booked" string="Booked" optional="show" groups="scidecs_maritime.group_ship_finance"/>
                 <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
             </list>
         </field>

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Small shims so one code base installs on Odoo 18, 19 and 20."""
+"""Small shims so one code base installs on Odoo 17, 18, 19 and 20."""
 from odoo import models, release
 
 ODOO_MAJOR = int(str(release.version_info[0]).split("~")[-1].split(".")[0])
@@ -31,6 +31,11 @@ def may_read(model):
     if hasattr(model, "has_access"):
         return model.has_access("read")
     return model.check_access_rights("read", raise_exception=False)
+
+
+def reversals(moves):
+    """Credit notes of these entries. The field got its plural name in Odoo 18."""
+    return moves["reversal_move_ids" if "reversal_move_ids" in moves._fields else "reversal_move_id"]
 
 
 def has_field(env, model, field):

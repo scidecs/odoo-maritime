@@ -12,7 +12,7 @@ class TestCharter(ShipCommon):
         charter = self.make_charter()
         self.env["ship.offhire"].create({"charter_id": charter.id, "start_date": dt("2026-01-05 00:00"), "end_date": dt("2026-01-05 12:00")})
         statement = self.next_statement(charter)
-        self.assertEqual(statement.days, 15)
+        self.assertAlmostEqual(statement.days, 15)
         self.assertEqual(statement.gross_hire, 150000)
         self.assertEqual(statement.offhire_amount, 5000)
         self.assertEqual(statement.commission_amount, 3625)

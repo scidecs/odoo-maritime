@@ -3,6 +3,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from . import compat
 from .ship_mixin import ACCOUNTING, COMMERCIAL, copied_from, default_currency
 
 
@@ -299,7 +300,7 @@ class ShipVoyage(models.Model):
         self.ensure_one()
         billed = 0.0
         freight = self.move_ids.filtered(lambda m: m.ship_kind == "freight")
-        for move in freight | freight.reversal_move_ids:
+        for move in freight | compat.reversals(freight):
             if move.state == "posted" and move.date < cutoff.date():
                 sign = 1 if move.move_type == "out_invoice" else -1
                 billed += self._to_voyage(sign * move.amount_untaxed, move.currency_id, move.date)

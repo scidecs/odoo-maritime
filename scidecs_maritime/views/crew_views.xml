@@ -10,9 +10,9 @@
                 <field name="rank_id"/>
                 <field name="vessel_id"/>
                 <field name="sign_on"/>
-                <field name="planned_sign_off"/>
+                <field name="planned_sign_off" string="Planned Off"/>
                 <field name="sign_off" optional="show"/>
-                <field name="sea_days"/>
+                <field name="sea_days" string="Days"/>
                 <field name="overdue" column_invisible="1"/>
                 <field name="state" widget="badge" decoration-info="state == 'onboard'" decoration-success="state == 'done'"/>
             </list>

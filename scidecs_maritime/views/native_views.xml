@@ -18,9 +18,9 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@id='header_right_group']" position="inside">
-                <field name="ship_kind" invisible="not ship_kind"/>
-                <field name="ship_vessel_id" invisible="not ship_vessel_id"/>
-                <field name="ship_voyage_id" invisible="not ship_voyage_id"/>
+                <field name="ship_kind" invisible="not ship_kind" groups="scidecs_maritime.group_ship_office"/>
+                <field name="ship_vessel_id" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_office"/>
+                <field name="ship_voyage_id" invisible="not ship_voyage_id" groups="scidecs_maritime.group_ship_office"/>
             </xpath>
         </field>
     </record>
@@ -84,12 +84,20 @@
             </xpath>
         </field>
     </record>
+    <record id="view_request_list_ship" model="ir.ui.view">
+        <field name="name">maintenance.request.list.ship</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after"><field name="ship_vessel_id" optional="show" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/></field>
+        </field>
+    </record>
     <record id="view_request_search_ship" model="ir.ui.view">
         <field name="name">maintenance.request.search.ship</field>
         <field name="model">maintenance.request</field>
         <field name="inherit_id" ref="maintenance.hr_equipment_request_view_search"/>
         <field name="arch" type="xml">
-            <field name="equipment_id" position="after"><field name="ship_vessel_id"/></field>
+            <field name="equipment_id" position="after"><field name="ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/></field>
         </field>
     </record>
 </odoo>

@@ -102,7 +102,9 @@ class TestAccess(ShipCommon):
             for model in ("ship.vessel", "ship.voyage", "ship.bunker", "ship.certificate", "ship.crew.assignment", "ship.requisition", "ship.spare"):
                 Model = self.env[model].with_user(user)
                 views = Model.get_views([(False, "list"), (False, "search")] + ([(False, "form")] if model != "ship.spare" else []))
-                Model.search([]).read([f for f in views["models"][model]["fields"] if f in Model.fields_get()])
+                shown = views["models"][model]
+                shown = shown["fields"] if "fields" in shown else shown  # a plain list of names until Odoo 17
+                Model.search([]).read([f for f in shown if f in Model.fields_get()])
 
     def test_multi_company(self):
         other = self.env["res.company"].sudo().create({"name": "Other Shipping"})

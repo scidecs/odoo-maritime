@@ -38,7 +38,7 @@
                                     <td class="text-end"><span t-out="'%.2f' % off.hours"/> h</td><td/>
                                 </tr>
                                 <tr t-if="o.offhire_amount"><td>Off-hire deducted</td><td class="text-end"><span t-out="'%.2f' % o.offhire_hours"/> h</td><td class="text-end">-<span t-field="o.offhire_amount"/></td></tr>
-                                <tr t-if="o.commission_amount"><td>Address commission <span t-field="o.address_commission_pct"/>%</td><td/><td class="text-end">-<span t-field="o.commission_amount"/></td></tr>
+                                <tr t-if="o.commission_amount"><td>Address commission&#160;<span t-field="o.address_commission_pct"/>%</td><td/><td class="text-end">-<span t-field="o.commission_amount"/></td></tr>
                                 <tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.name"/></td><td/><td class="text-end"><span t-field="line.amount"/></td></tr>
                             </tbody>
                             <tfoot><tr><th>Net hire</th><th/><th class="text-end"><span t-field="o.net_hire"/></th></tr></tfoot>

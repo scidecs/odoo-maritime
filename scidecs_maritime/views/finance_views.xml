@@ -128,11 +128,32 @@
     </record>
     <menuitem id="menu_ship_cutoff" name="Revenue Cut-Off" parent="menu_ship_finance" action="action_ship_cutoff" sequence="20"/>
 
+    <record id="view_ship_move_list" model="ir.ui.view">
+        <field name="name">account.move.list.ship</field>
+        <field name="model">account.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="ship_kind"/>
+                <field name="ship_vessel_id"/>
+                <field name="ship_voyage_id" optional="hide"/>
+                <field name="date"/>
+                <field name="amount_total_in_currency_signed" string="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" invisible="state != 'posted'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'"/>
+            </list>
+        </field>
+    </record>
+
     <record id="action_ship_moves" model="ir.actions.act_window">
         <field name="name">Maritime Invoices and Bills</field>
         <field name="res_model">account.move</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('ship_kind', '!=', False)]</field>
+        <field name="view_id" ref="view_ship_move_list"/>
         <field name="context">{'create': False}</field>
     </record>
     <menuitem id="menu_ship_moves" name="Invoices and Bills" parent="menu_ship_finance" action="action_ship_moves" sequence="30"/>

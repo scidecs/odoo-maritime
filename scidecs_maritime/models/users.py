@@ -30,5 +30,6 @@ class ResUsers(models.Model):
         transaction = self.env.transaction
         if hasattr(transaction, "invalidate_access_cache"):  # Odoo 20
             transaction.invalidate_access_cache()
+            transaction.invalidate_ormcache()  # the evaluated rules
         else:
             self.env.registry.clear_cache()
