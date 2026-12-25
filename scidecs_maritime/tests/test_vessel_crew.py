@@ -99,6 +99,8 @@ class TestVesselCrew(ShipCommon):
                 (0, 0, {"name": "Other", "quantity": 1, "price_unit": 50, "account_id": self.company_data["default_account_expense"].copy().id,
                         "tax_ids": [(5, 0, 0)], "analytic_distribution": self.vessel._ship_distribution()})]})
         self.assertEqual(budget.actual_total, 0, "Drafts don't count")
+        year = self.env["ship.budget"].new({"vessel_id": self.vessel.id, "date_from": "2026-01-01", "date_to": "2026-12-31"})
+        self.assertEqual(year.with_context(lang="en_US").display_name, "Test One, 1 Jan 2026 - 31 Dec 2026")
         bill.action_post()
         budget.invalidate_recordset()
         budget.line_ids.invalidate_recordset()
