@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_form_ship" model="ir.ui.view">
+        <field name="name">purchase.order.form.ship</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ref" position="after">
+                <field name="ship_vessel_id" readonly="state in ('purchase', 'done', 'cancel')" groups="scidecs_maritime.group_ship_office"/>
+                <field name="ship_voyage_id" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_office"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_move_form_ship" model="ir.ui.view">
+        <field name="name">account.move.form.ship</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='header_right_group']" position="inside">
+                <field name="ship_kind" invisible="not ship_kind" groups="scidecs_maritime.group_ship_office"/>
+                <field name="ship_vessel_id" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_office"/>
+                <field name="ship_voyage_id" invisible="not ship_voyage_id" groups="scidecs_maritime.group_ship_office"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_users_form_ship" model="ir.ui.view">
+        <field name="name">res.users.form.ship</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Vessels" name="ship_vessels" invisible="not ship_restricted">
+                    <p class="text-muted">This user has On Board or Outside Ship Manager access and sees only these vessels.</p>
+                    <field name="ship_restricted" invisible="1"/>
+                    <field name="ship_vessel_ids" widget="many2many_tags"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_equipment_form_ship" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.ship</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/>
+                <field name="ship_running_hours" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/>
+            </field>
+            <xpath expr="//notebook" position="inside">
+                <page string="Running Hours and Plans" name="ship_plans" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office">
+                    <group>
+                        <field name="ship_reading_ids" nolabel="1">
+                            <tree editable="top"><field name="date"/><field name="hours"/></tree>
+                        </field>
+                        <field name="ship_plan_ids" nolabel="1" readonly="1">
+                            <tree><field name="name"/><field name="next_date"/><field name="next_hours"/><field name="status" widget="badge"/></tree>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_request_form_ship" model="ir.ui.view">
+        <field name="name">maintenance.request.form.ship</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <field name="equipment_id" position="after">
+                <field name="ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/>
+                <field name="ship_plan_id" invisible="not ship_plan_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/>
+                <field name="ship_done_hours" invisible="not ship_plan_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/>
+            </field>
+            <xpath expr="//notebook" position="inside">
+                <page string="Spares Used" name="ship_parts" invisible="not ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office">
+                    <field name="ship_part_ids">
+                        <tree editable="bottom"><field name="product_id"/><field name="quantity"/><field name="taken"/></tree>
+                    </field>
+                    <p class="text-muted">They leave the vessel's store when the job is done.</p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_request_list_ship" model="ir.ui.view">
+        <field name="name">maintenance.request.list.ship</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after"><field name="ship_vessel_id" readonly="1" optional="show" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/></field>
+        </field>
+    </record>
+    <record id="view_request_search_ship" model="ir.ui.view">
+        <field name="name">maintenance.request.search.ship</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_search"/>
+        <field name="arch" type="xml">
+            <field name="equipment_id" position="after"><field name="ship_vessel_id" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/></field>
+        </field>
+    </record>
+</odoo>

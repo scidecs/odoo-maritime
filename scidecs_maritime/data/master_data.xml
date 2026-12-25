@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="analytic_plan_vessels" model="account.analytic.plan">
+            <field name="name">Vessels</field>
+        </record>
+        <record id="analytic_plan_voyages" model="account.analytic.plan">
+            <field name="name">Voyages</field>
+        </record>
+        <record id="seq_ship_charter" model="ir.sequence">
+            <field name="name">Maritime: Charter</field>
+            <field name="code">ship.charter</field>
+            <field name="prefix">CP/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="seq_ship_hire" model="ir.sequence">
+            <field name="name">Maritime: Hire Statement</field>
+            <field name="code">ship.hire</field>
+            <field name="prefix">HIRE/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="seq_ship_voyage" model="ir.sequence">
+            <field name="name">Maritime: Voyage</field>
+            <field name="code">ship.voyage</field>
+            <field name="prefix">VOY/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="seq_ship_estimate" model="ir.sequence">
+            <field name="name">Maritime: Voyage Estimate</field>
+            <field name="code">ship.estimate</field>
+            <field name="prefix">EST/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="seq_ship_port_cost" model="ir.sequence">
+            <field name="name">Maritime: Port Cost Account</field>
+            <field name="code">ship.port.cost</field>
+            <field name="prefix">DA/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="seq_ship_laytime" model="ir.sequence">
+            <field name="name">Maritime: Laytime</field>
+            <field name="code">ship.laytime</field>
+            <field name="prefix">LAY/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="seq_ship_requisition" model="ir.sequence">
+            <field name="name">Maritime: Vessel Request</field>
+            <field name="code">ship.requisition</field>
+            <field name="prefix">REQ/%(year)s/</field>
+            <field name="padding" eval="4"/>
+            <field name="company_id" eval="False"/>
+            <field name="use_date_range" eval="True"/>
+        </record>
+        <record id="product_category_maritime" model="product.category">
+            <field name="name">Maritime Services</field>
+        </record>
+        <record id="product_hire_out" model="product.product">
+            <field name="name">Charter Hire Income</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_hire_in" model="product.product">
+            <field name="name">Charter Hire Paid</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_freight" model="product.product">
+            <field name="name">Freight</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_demurrage" model="product.product">
+            <field name="name">Demurrage</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_despatch" model="product.product">
+            <field name="name">Despatch</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_address_commission" model="product.product">
+            <field name="name">Address Commission</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_brokerage" model="product.product">
+            <field name="name">Chartering Brokerage</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_bunkers" model="product.product">
+            <field name="name">Bunkers</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_port_dues" model="product.product">
+            <field name="name">Port Dues</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_pilotage" model="product.product">
+            <field name="name">Pilotage and Tugs</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_agency" model="product.product">
+            <field name="name">Agency Fee</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="product_port_other" model="product.product">
+            <field name="name">Other Port Costs</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="categ_id" ref="product_category_maritime"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="purchase_method">purchase</field>
+        </record>
+        <record id="certificate_type_1" model="ship.certificate.type">
+            <field name="name">Certificate of Registry</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="0"/>
+            <field name="alert_days" eval="60"/>
+            <field name="sequence" eval="10"/>
+        </record>
+        <record id="certificate_type_2" model="ship.certificate.type">
+            <field name="name">Class Certificate</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="20"/>
+        </record>
+        <record id="certificate_type_3" model="ship.certificate.type">
+            <field name="name">Safety Management Certificate</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="30"/>
+        </record>
+        <record id="certificate_type_4" model="ship.certificate.type">
+            <field name="name">Ship Security Certificate</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="40"/>
+        </record>
+        <record id="certificate_type_5" model="ship.certificate.type">
+            <field name="name">Load Line Certificate</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="50"/>
+        </record>
+        <record id="certificate_type_6" model="ship.certificate.type">
+            <field name="name">Safety Equipment Certificate</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="60"/>
+        </record>
+        <record id="certificate_type_7" model="ship.certificate.type">
+            <field name="name">Oil Pollution Prevention Certificate</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="70"/>
+        </record>
+        <record id="certificate_type_8" model="ship.certificate.type">
+            <field name="name">Hull and Machinery Insurance</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="12"/>
+            <field name="alert_days" eval="45"/>
+            <field name="sequence" eval="80"/>
+        </record>
+        <record id="certificate_type_9" model="ship.certificate.type">
+            <field name="name">P&amp;I Insurance</field>
+            <field name="used_for">vessel</field>
+            <field name="validity_months" eval="12"/>
+            <field name="alert_days" eval="45"/>
+            <field name="sequence" eval="90"/>
+        </record>
+        <record id="certificate_type_10" model="ship.certificate.type">
+            <field name="name">Certificate of Competency</field>
+            <field name="used_for">crew</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="100"/>
+        </record>
+        <record id="certificate_type_11" model="ship.certificate.type">
+            <field name="name">Basic Safety Training</field>
+            <field name="used_for">crew</field>
+            <field name="validity_months" eval="60"/>
+            <field name="alert_days" eval="90"/>
+            <field name="sequence" eval="110"/>
+        </record>
+        <record id="certificate_type_12" model="ship.certificate.type">
+            <field name="name">Medical Fitness Certificate</field>
+            <field name="used_for">crew</field>
+            <field name="validity_months" eval="24"/>
+            <field name="alert_days" eval="60"/>
+            <field name="sequence" eval="120"/>
+        </record>
+        <record id="certificate_type_13" model="ship.certificate.type">
+            <field name="name">Seaman Book</field>
+            <field name="used_for">crew</field>
+            <field name="validity_months" eval="120"/>
+            <field name="alert_days" eval="180"/>
+            <field name="sequence" eval="130"/>
+        </record>
+        <record id="certificate_type_14" model="ship.certificate.type">
+            <field name="name">Passport</field>
+            <field name="used_for">crew</field>
+            <field name="validity_months" eval="120"/>
+            <field name="alert_days" eval="180"/>
+            <field name="sequence" eval="140"/>
+        </record>
+        <record id="rank_1" model="ship.rank">
+            <field name="name">Master</field>
+            <field name="department">deck</field>
+            <field name="sequence" eval="10"/>
+        </record>
+        <record id="rank_2" model="ship.rank">
+            <field name="name">Chief Officer</field>
+            <field name="department">deck</field>
+            <field name="sequence" eval="20"/>
+        </record>
+        <record id="rank_3" model="ship.rank">
+            <field name="name">Second Officer</field>
+            <field name="department">deck</field>
+            <field name="sequence" eval="30"/>
+        </record>
+        <record id="rank_4" model="ship.rank">
+            <field name="name">Third Officer</field>
+            <field name="department">deck</field>
+            <field name="sequence" eval="40"/>
+        </record>
+        <record id="rank_5" model="ship.rank">
+            <field name="name">Chief Engineer</field>
+            <field name="department">engine</field>
+            <field name="sequence" eval="50"/>
+        </record>
+        <record id="rank_6" model="ship.rank">
+            <field name="name">Second Engineer</field>
+            <field name="department">engine</field>
+            <field name="sequence" eval="60"/>
+        </record>
+        <record id="rank_7" model="ship.rank">
+            <field name="name">Third Engineer</field>
+            <field name="department">engine</field>
+            <field name="sequence" eval="70"/>
+        </record>
+        <record id="rank_8" model="ship.rank">
+            <field name="name">Electrical Officer</field>
+            <field name="department">engine</field>
+            <field name="sequence" eval="80"/>
+        </record>
+        <record id="rank_9" model="ship.rank">
+            <field name="name">Bosun</field>
+            <field name="department">deck</field>
+            <field name="sequence" eval="90"/>
+        </record>
+        <record id="rank_10" model="ship.rank">
+            <field name="name">Able Seaman</field>
+            <field name="department">deck</field>
+            <field name="sequence" eval="100"/>
+        </record>
+        <record id="rank_11" model="ship.rank">
+            <field name="name">Oiler</field>
+            <field name="department">engine</field>
+            <field name="sequence" eval="110"/>
+        </record>
+        <record id="rank_12" model="ship.rank">
+            <field name="name">Cook</field>
+            <field name="department">catering</field>
+            <field name="sequence" eval="120"/>
+        </record>
+        <record id="rank_13" model="ship.rank">
+            <field name="name">Cadet</field>
+            <field name="department">other</field>
+            <field name="sequence" eval="130"/>
+        </record>
+        <record id="cost_category_1" model="ship.cost.category">
+            <field name="name">Crew</field>
+            <field name="sequence" eval="10"/>
+        </record>
+        <record id="cost_category_2" model="ship.cost.category">
+            <field name="name">Stores and Provisions</field>
+            <field name="sequence" eval="20"/>
+        </record>
+        <record id="cost_category_3" model="ship.cost.category">
+            <field name="name">Lubricants</field>
+            <field name="sequence" eval="30"/>
+        </record>
+        <record id="cost_category_4" model="ship.cost.category">
+            <field name="name">Repairs and Maintenance</field>
+            <field name="sequence" eval="40"/>
+        </record>
+        <record id="cost_category_5" model="ship.cost.category">
+            <field name="name">Insurance</field>
+            <field name="sequence" eval="50"/>
+        </record>
+        <record id="cost_category_6" model="ship.cost.category">
+            <field name="name">Management and Administration</field>
+            <field name="sequence" eval="60"/>
+        </record>
+        <record id="port_sgsin" model="ship.port">
+            <field name="name">Singapore</field>
+            <field name="unlocode">SGSIN</field>
+            <field name="country_id" ref="base.sg"/>
+        </record>
+        <record id="port_nlrtm" model="ship.port">
+            <field name="name">Rotterdam</field>
+            <field name="unlocode">NLRTM</field>
+            <field name="country_id" ref="base.nl"/>
+        </record>
+        <record id="port_beanr" model="ship.port">
+            <field name="name">Antwerp</field>
+            <field name="unlocode">BEANR</field>
+            <field name="country_id" ref="base.be"/>
+        </record>
+        <record id="port_deham" model="ship.port">
+            <field name="name">Hamburg</field>
+            <field name="unlocode">DEHAM</field>
+            <field name="country_id" ref="base.de"/>
+        </record>
+        <record id="port_aefjr" model="ship.port">
+            <field name="name">Fujairah</field>
+            <field name="unlocode">AEFJR</field>
+            <field name="country_id" ref="base.ae"/>
+        </record>
+        <record id="port_aejea" model="ship.port">
+            <field name="name">Jebel Ali</field>
+            <field name="unlocode">AEJEA</field>
+            <field name="country_id" ref="base.ae"/>
+        </record>
+        <record id="port_sajed" model="ship.port">
+            <field name="name">Jeddah</field>
+            <field name="unlocode">SAJED</field>
+            <field name="country_id" ref="base.sa"/>
+        </record>
+        <record id="port_sadmm" model="ship.port">
+            <field name="name">Dammam</field>
+            <field name="unlocode">SADMM</field>
+            <field name="country_id" ref="base.sa"/>
+        </record>
+        <record id="port_egsuz" model="ship.port">
+            <field name="name">Suez</field>
+            <field name="unlocode">EGSUZ</field>
+            <field name="country_id" ref="base.eg"/>
+        </record>
+        <record id="port_egpsd" model="ship.port">
+            <field name="name">Port Said</field>
+            <field name="unlocode">EGPSD</field>
+            <field name="country_id" ref="base.eg"/>
+        </record>
+        <record id="port_inbom" model="ship.port">
+            <field name="name">Mumbai</field>
+            <field name="unlocode">INBOM</field>
+            <field name="country_id" ref="base.in"/>
+        </record>
+        <record id="port_inmun" model="ship.port">
+            <field name="name">Mundra</field>
+            <field name="unlocode">INMUN</field>
+            <field name="country_id" ref="base.in"/>
+        </record>
+        <record id="port_inixy" model="ship.port">
+            <field name="name">Kandla</field>
+            <field name="unlocode">INIXY</field>
+            <field name="country_id" ref="base.in"/>
+        </record>
+        <record id="port_invtz" model="ship.port">
+            <field name="name">Visakhapatnam</field>
+            <field name="unlocode">INVTZ</field>
+            <field name="country_id" ref="base.in"/>
+        </record>
+        <record id="port_inmaa" model="ship.port">
+            <field name="name">Chennai</field>
+            <field name="unlocode">INMAA</field>
+            <field name="country_id" ref="base.in"/>
+        </record>
+        <record id="port_lkcmb" model="ship.port">
+            <field name="name">Colombo</field>
+            <field name="unlocode">LKCMB</field>
+            <field name="country_id" ref="base.lk"/>
+        </record>
+        <record id="port_bdcgp" model="ship.port">
+            <field name="name">Chattogram</field>
+            <field name="unlocode">BDCGP</field>
+            <field name="country_id" ref="base.bd"/>
+        </record>
+        <record id="port_cnsha" model="ship.port">
+            <field name="name">Shanghai</field>
+            <field name="unlocode">CNSHA</field>
+            <field name="country_id" ref="base.cn"/>
+        </record>
+        <record id="port_cntao" model="ship.port">
+            <field name="name">Qingdao</field>
+            <field name="unlocode">CNTAO</field>
+            <field name="country_id" ref="base.cn"/>
+        </record>
+        <record id="port_hkhkg" model="ship.port">
+            <field name="name">Hong Kong</field>
+            <field name="unlocode">HKHKG</field>
+            <field name="country_id" ref="base.hk"/>
+        </record>
+        <record id="port_krpus" model="ship.port">
+            <field name="name">Busan</field>
+            <field name="unlocode">KRPUS</field>
+            <field name="country_id" ref="base.kr"/>
+        </record>
+        <record id="port_auphe" model="ship.port">
+            <field name="name">Port Hedland</field>
+            <field name="unlocode">AUPHE</field>
+            <field name="country_id" ref="base.au"/>
+        </record>
+        <record id="port_zarcb" model="ship.port">
+            <field name="name">Richards Bay</field>
+            <field name="unlocode">ZARCB</field>
+            <field name="country_id" ref="base.za"/>
+        </record>
+        <record id="port_zadur" model="ship.port">
+            <field name="name">Durban</field>
+            <field name="unlocode">ZADUR</field>
+            <field name="country_id" ref="base.za"/>
+        </record>
+        <record id="port_brssz" model="ship.port">
+            <field name="name">Santos</field>
+            <field name="unlocode">BRSSZ</field>
+            <field name="country_id" ref="base.br"/>
+        </record>
+        <record id="port_ushou" model="ship.port">
+            <field name="name">Houston</field>
+            <field name="unlocode">USHOU</field>
+            <field name="country_id" ref="base.us"/>
+        </record>
+        <record id="port_usmsy" model="ship.port">
+            <field name="name">New Orleans</field>
+            <field name="unlocode">USMSY</field>
+            <field name="country_id" ref="base.us"/>
+        </record>
+        <record id="port_usnyc" model="ship.port">
+            <field name="name">New York</field>
+            <field name="unlocode">USNYC</field>
+            <field name="country_id" ref="base.us"/>
+        </record>
+        <record id="port_grpir" model="ship.port">
+            <field name="name">Piraeus</field>
+            <field name="unlocode">GRPIR</field>
+            <field name="country_id" ref="base.gr"/>
+        </record>
+        <record id="port_trist" model="ship.port">
+            <field name="name">Istanbul</field>
+            <field name="unlocode">TRIST</field>
+            <field name="country_id" ref="base.tr"/>
+        </record>
+        <record id="activity_type_certificate" model="mail.activity.type">
+            <field name="name">Certificate Renewal</field>
+            <field name="icon">fa-certificate</field>
+            <field name="res_model">ship.certificate</field>
+            <field name="delay_count" eval="0"/>
+        </record>
+        <record id="cron_certificates" model="ir.cron">
+            <field name="name">Maritime: certificate reminders</field>
+            <field name="model_id" ref="model_ship_certificate"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_remind()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field><field name="numbercall">-1</field>
+        </record>
+        <record id="cron_time_bar" model="ir.cron">
+            <field name="name">Maritime: claim time bars</field>
+            <field name="model_id" ref="model_ship_laytime"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_time_bar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field><field name="numbercall">-1</field>
+        </record>
+        <record id="cron_jobs" model="ir.cron">
+            <field name="name">Maritime: planned maintenance jobs</field>
+            <field name="model_id" ref="model_ship_maintenance_plan"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_create_jobs()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field><field name="numbercall">-1</field>
+        </record>
+    </data>
+</odoo>

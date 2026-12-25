@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ship_voyage_list" model="ir.ui.view">
+        <field name="name">ship.voyage.list</field>
+        <field name="model">ship.voyage</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id" column_invisible="1"/>
+                <field name="name" width="130px"/>
+                <field name="vessel_id"/>
+                <field name="charterer_id" optional="show"/>
+                <field name="cargo" optional="hide"/>
+                <field name="load_port_id"/>
+                <field name="discharge_port_id"/>
+                <field name="commenced"/>
+                <field name="days" optional="show"/>
+                <field name="result" optional="show"/>
+                <field name="tce" invisible="state == 'underway'" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'underway'" decoration-success="state in ('completed', 'closed')" decoration-muted="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_voyage_form" model="ir.ui.view">
+        <field name="name">ship.voyage.form</field>
+        <field name="model">ship.voyage</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_commence" string="Commence" type="object" class="btn-primary" invisible="state != 'planned'" groups="scidecs_maritime.group_ship_chartering"/>
+                    <button name="action_complete" string="Complete" type="object" class="btn-primary" invisible="state != 'underway'" groups="scidecs_maritime.group_ship_chartering"/>
+                    <button name="action_create_freight_invoice" string="Invoice Freight" type="object" class="btn-primary" invisible="state in ('closed', 'cancel')" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_create_broker_bill" string="Broker Bill" type="object" invisible="state in ('planned', 'cancel')" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_close" string="Close" type="object" invisible="state != 'completed'" groups="scidecs_maritime.group_ship_chartering"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="state not in ('completed', 'closed', 'cancel')" groups="scidecs_maritime.group_ship_chartering"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('planned', 'underway')" groups="scidecs_maritime.group_ship_chartering"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,underway,completed,closed"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not move_count"
+                                groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="move_count" string="Invoices and Bills" widget="statinfo"/>
+                        </button>
+                        <button name="action_view_posted" type="object" class="oe_stat_button" icon="fa-bar-chart" invisible="not id"
+                                groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="posted_result" string="Posted Result" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <field name="company_currency_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="New"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="vessel_id" readonly="state in ('completed', 'closed')"/>
+                            <field name="charter_id"/>
+                            <field name="charter_in_id"/>
+                            <field name="charterer_id"/>
+                            <field name="cargo"/>
+                            <field name="cargo_qty"/>
+                            <field name="bl_qty"/>
+                        </group>
+                        <group>
+                            <field name="load_port_id"/>
+                            <field name="discharge_port_id"/>
+                            <field name="commenced"/>
+                            <field name="expected_end" invisible="state in ('completed', 'closed')"/>
+                            <field name="completed" invisible="state == 'planned'"/>
+                            <field name="days"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Port Calls" name="port_calls">
+                            <field name="port_call_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="port_id" width="170px"/>
+                                    <field name="purpose"/>
+                                    <field name="eta" optional="show"/>
+                                    <field name="arrived"/>
+                                    <field name="nor_tendered" optional="show"/>
+                                    <field name="berthed" optional="hide"/>
+                                    <field name="ops_start" optional="show"/>
+                                    <field name="ops_end" optional="show"/>
+                                    <field name="departed"/>
+                                    <field name="cargo_qty" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Freight" name="freight" groups="scidecs_maritime.group_ship_chartering,scidecs_maritime.group_ship_finance">
+                            <group>
+                                <group>
+                                    <field name="currency_id" readonly="state in ('completed', 'closed')"/>
+                                    <field name="freight_basis"/>
+                                    <field name="freight_rate"/>
+                                    <field name="advance_pct"/>
+                                    <field name="gross_freight"/>
+                                </group>
+                                <group>
+                                    <field name="address_commission_pct"/>
+                                    <field name="commission_amount"/>
+                                    <field name="broker_id"/>
+                                    <field name="brokerage_pct"/>
+                                    <field name="brokerage_amount"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Bunkers" name="bunkers">
+                            <field name="bunker_ids" context="{'default_voyage_id': id, 'default_vessel_id': vessel_id}" readonly="1">
+                                <tree>
+                                    <field name="date"/>
+                                    <field name="kind"/>
+                                    <field name="grade"/>
+                                    <field name="quantity"/>
+                                    <field name="rob_after" string="On Board"/>
+                                    <field name="used_value"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Port Costs" name="port_costs" groups="scidecs_maritime.group_ship_chartering,scidecs_maritime.group_ship_finance">
+                            <field name="port_cost_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="port_id"/>
+                                    <field name="agent_id"/>
+                                    <field name="proforma_total"/>
+                                    <field name="final_total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="billed"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Result" name="result" groups="scidecs_maritime.group_ship_chartering,scidecs_maritime.group_ship_finance">
+                            <group>
+                                <group string="From This Voyage's Records">
+                                    <field name="gross_freight"/>
+                                    <field name="commission_amount"/>
+                                    <field name="brokerage_amount"/>
+                                    <field name="laytime_amount"/>
+                                    <field name="bunker_cost"/>
+                                    <field name="port_cost"/>
+                                    <field name="other_cost"/>
+                                    <field name="result" class="fw-bold"/>
+                                    <field name="tce" class="fw-bold" invisible="state == 'underway'"/>
+                                    <div class="text-muted" colspan="2" invisible="state != 'underway'">So far. The TCE per day shows when the voyage is completed.</div>
+                                </group>
+                                <group>
+                                    <group string="Estimate" colspan="2">
+                                        <field name="estimate_id"/>
+                                        <field name="budget_result"/>
+                                        <field name="budget_tce"/>
+                                    </group>
+                                    <group string="Posted in Accounting" colspan="2" groups="account.group_account_readonly,account.group_account_invoice">
+                                        <field name="posted_revenue"/>
+                                        <field name="posted_cost"/>
+                                        <field name="posted_result" class="fw-bold"/>
+                                    </group>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes" name="note"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_ship_voyage_search" model="ir.ui.view">
+        <field name="name">ship.voyage.search</field>
+        <field name="model">ship.voyage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vessel_id"/>
+                <field name="charterer_id"/>
+                <field name="cargo"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('planned', 'underway'))]"/>
+                <filter name="to_close" string="To Close" domain="[('state', '=', 'completed')]"/>
+                <group>
+                    <filter name="group_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Commenced" context="{'group_by': 'commenced:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ship_voyage" model="ir.actions.act_window">
+        <field name="name">Voyages</field>
+        <field name="res_model">ship.voyage</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Plan a voyage</p>
+            <p>Start from an estimate, or create the voyage here. Each voyage gets its own analytic account, so its profit and loss comes from your posted entries.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_voyage" name="Voyages" parent="menu_ship_operations" action="action_ship_voyage" sequence="10"/>
+
+    <record id="view_ship_port_call_list" model="ir.ui.view">
+        <field name="name">ship.port.call.list</field>
+        <field name="model">ship.port.call</field>
+        <field name="arch" type="xml">
+            <tree editable="top" create="0">
+                <field name="vessel_id"/>
+                <field name="voyage_id" readonly="1"/>
+                <field name="port_id"/>
+                <field name="purpose"/>
+                <field name="eta"/>
+                <field name="arrived"/>
+                <field name="ops_start" optional="show"/>
+                <field name="ops_end" optional="show"/>
+                <field name="departed"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_port_call_search" model="ir.ui.view">
+        <field name="name">ship.port.call.search</field>
+        <field name="model">ship.port.call</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vessel_id"/>
+                <field name="port_id"/>
+                <field name="voyage_id"/>
+                <filter name="expected" string="Expected" domain="[('arrived', '=', False)]"/>
+                <filter name="in_port" string="In Port" domain="[('arrived', '!=', False), ('departed', '=', False)]"/>
+                <group>
+                    <filter name="group_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="group_port" string="Port" context="{'group_by': 'port_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ship_port_call" model="ir.actions.act_window">
+        <field name="name">Port Calls</field>
+        <field name="res_model">ship.port.call</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Port calls are added on the voyage</p></field>
+    </record>
+    <menuitem id="menu_ship_port_call" name="Port Calls" parent="menu_ship_operations" action="action_ship_port_call" sequence="20"/>
+
+    <!-- Port costs -->
+    <record id="view_ship_port_cost_list" model="ir.ui.view">
+        <field name="name">ship.port.cost.list</field>
+        <field name="model">ship.port.cost</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="voyage_id"/>
+                <field name="port_id"/>
+                <field name="agent_id"/>
+                <field name="date"/>
+                <field name="proforma_total"/>
+                <field name="final_total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="billed"/>
+                <field name="state" widget="badge" decoration-success="state == 'final'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_port_cost_form" model="ir.ui.view">
+        <field name="name">ship.port.cost.form</field>
+        <field name="model">ship.port.cost</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_final" string="Approve Final" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_bill" string="Create Bill" type="object" class="btn-primary" invisible="state != 'final' or billed" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_copy_proforma" string="Copy Proforma to Final" type="object" invisible="state != 'draft'"/>
+                    <button name="action_draft" string="Set to Proforma" type="object" invisible="state == 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,final"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bills" string="Bill" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not billed"
+                                groups="account.group_account_readonly,account.group_account_invoice"/>
+                    </div>
+                    <field name="billed" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="New"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="voyage_id" readonly="state != 'draft'"/>
+                            <field name="port_call_id" readonly="state != 'draft'"/>
+                            <field name="port_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="agent_id" readonly="state != 'draft'"/>
+                            <field name="date"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <tree editable="bottom">
+                            <field name="product_id"/>
+                            <field name="name"/>
+                            <field name="proforma" sum="Proforma"/>
+                            <field name="final" sum="Final"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </tree>
+                    </field>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_ship_port_cost" model="ir.actions.act_window">
+        <field name="name">Port Cost Accounts</field>
+        <field name="res_model">ship.port.cost</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Compare the agent's proforma with the final account</p>
+            <p>Approve the final figures and create the agent's bill, charged to the voyage.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_port_cost" name="Port Costs" parent="menu_ship_operations" action="action_ship_port_cost" sequence="30"
+              groups="scidecs_maritime.group_ship_chartering,scidecs_maritime.group_ship_finance"/>
+
+    <!-- Bunkers -->
+    <record id="view_ship_bunker_list" model="ir.ui.view">
+        <field name="name">ship.bunker.list</field>
+        <field name="model">ship.bunker</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id" column_invisible="1"/>
+                <header><button name="action_confirm" string="Confirm" type="object"/></header>
+                <field name="date"/>
+                <field name="vessel_id"/>
+                <field name="voyage_id" optional="hide"/>
+                <field name="kind"/>
+                <field name="grade"/>
+                <field name="quantity"/>
+                <field name="price" invisible="kind != 'lift'" optional="show"/>
+                <field name="rob_after" string="On Board"/>
+                <field name="used_value" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="booked" string="Booked" optional="show" groups="scidecs_maritime.group_ship_finance"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_bunker_form" model="ir.ui.view">
+        <field name="name">ship.bunker.form</field>
+        <field name="model">ship.bunker</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_bill" string="Create Bill" type="object" class="btn-primary" invisible="state != 'confirmed' or kind != 'lift' or booked" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_post_use" string="Post Fuel Used" type="object" class="btn-primary" invisible="state != 'confirmed' or kind != 'use' or booked" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" string="Accounting" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not booked"
+                                groups="account.group_account_readonly,account.group_account_invoice"/>
+                    </div>
+                    <field name="booked" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="vessel_id" readonly="state != 'draft'"/>
+                            <field name="voyage_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="port_id"/>
+                            <field name="note"/>
+                        </group>
+                        <group>
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="grade" readonly="state != 'draft'"/>
+                            <field name="quantity" readonly="state != 'draft'"/>
+                            <field name="price" readonly="state != 'draft'" invisible="kind == 'use'"/>
+                            <field name="currency_id" readonly="state != 'draft'" invisible="kind == 'use'"/>
+                            <field name="supplier_id" readonly="state != 'draft'" invisible="kind != 'lift'"/>
+                            <field name="rob_after" invisible="state == 'draft'"/>
+                            <field name="used_value" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_ship_bunker_search" model="ir.ui.view">
+        <field name="name">ship.bunker.search</field>
+        <field name="model">ship.bunker</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vessel_id"/>
+                <field name="voyage_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="lift" string="Lifted" domain="[('kind', '=', 'lift')]"/>
+                <filter name="use" string="Used" domain="[('kind', '=', 'use')]"/>
+                <group>
+                    <filter name="group_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="group_voyage" string="Voyage" context="{'group_by': 'voyage_id'}"/>
+                    <filter name="group_grade" string="Grade" context="{'group_by': 'grade'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ship_bunker" model="ir.actions.act_window">
+        <field name="name">Bunkers</field>
+        <field name="res_model">ship.bunker</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start with the fuel on board</p>
+            <p>Enter what was on board as a survey difference with its price, or the first bunkers lifted. After that, fuel used is valued at the average price.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_bunker" name="Bunkers" parent="menu_ship_operations" action="action_ship_bunker" sequence="40"/>
+</odoo>

@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Estimates -->
+    <record id="view_ship_estimate_list" model="ir.ui.view">
+        <field name="name">ship.estimate.list</field>
+        <field name="model">ship.estimate</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="vessel_id"/>
+                <field name="charterer_id" optional="show"/>
+                <field name="cargo" optional="show"/>
+                <field name="load_port_id"/>
+                <field name="discharge_port_id"/>
+                <field name="total_days"/>
+                <field name="result"/>
+                <field name="tce"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'won'" decoration-muted="state == 'lost'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_estimate_form" model="ir.ui.view">
+        <field name="name">ship.estimate.form</field>
+        <field name="model">ship.estimate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_voyage" string="Fix and Create Voyage" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_lost" string="Mark Lost" type="object" invisible="state != 'draft'"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="New"/></h1></div>
+                    <group>
+                        <group string="Cargo">
+                            <field name="vessel_id" readonly="state != 'draft'"/>
+                            <field name="charterer_id"/>
+                            <field name="cargo"/>
+                            <field name="cargo_qty"/>
+                            <field name="load_port_id"/>
+                            <field name="discharge_port_id"/>
+                        </group>
+                        <group string="Freight">
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="freight_basis"/>
+                            <field name="freight_rate"/>
+                            <field name="address_commission_pct"/>
+                            <field name="brokerage_pct"/>
+                        </group>
+                        <group string="Distance and Speed">
+                            <field name="ballast_distance"/>
+                            <field name="laden_distance"/>
+                            <field name="speed"/>
+                            <field name="weather_pct"/>
+                            <field name="load_rate"/>
+                            <field name="discharge_rate"/>
+                            <field name="extra_port_days"/>
+                        </group>
+                        <group string="Costs">
+                            <field name="sea_consumption"/>
+                            <field name="port_consumption"/>
+                            <field name="fuel_price"/>
+                            <field name="port_costs"/>
+                            <field name="canal_costs"/>
+                            <field name="other_costs"/>
+                            <field name="daily_cost"/>
+                        </group>
+                        <group string="Time and Fuel">
+                            <field name="sea_days"/>
+                            <field name="port_days"/>
+                            <field name="total_days"/>
+                            <field name="fuel_qty"/>
+                            <field name="fuel_cost"/>
+                        </group>
+                        <group string="Result">
+                            <field name="net_freight"/>
+                            <field name="voyage_costs"/>
+                            <field name="result"/>
+                            <field name="tce" class="fw-bold fs-4"/>
+                            <field name="margin" decoration-danger="margin &lt; 0"/>
+                            <field name="breakeven_rate"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_ship_estimate" model="ir.actions.act_window">
+        <field name="name">Voyage Estimates</field>
+        <field name="res_model">ship.estimate</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Estimate a voyage before you fix it</p>
+            <p>Enter cargo, freight, distances and costs. The TCE per day updates as you type, and one click turns the estimate into a voyage.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_estimate" name="Estimates" parent="menu_ship_commercial" action="action_ship_estimate" sequence="10" groups="scidecs_maritime.group_ship_chartering"/>
+
+    <!-- Charters -->
+    <record id="view_ship_charter_list" model="ir.ui.view">
+        <field name="name">ship.charter.list</field>
+        <field name="model">ship.charter</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="direction"/>
+                <field name="charter_type"/>
+                <field name="vessel_id"/>
+                <field name="partner_id"/>
+                <field name="hire_rate" optional="show"/>
+                <field name="delivery_date" optional="show"/>
+                <field name="hired_until" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state in ('fixed', 'on_hire')" decoration-warning="state == 'review'" decoration-success="state == 'closed'" decoration-muted="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_charter_form" model="ir.ui.view">
+        <field name="name">ship.charter.form</field>
+        <field name="model">ship.charter</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Send for Approval" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_fix" string="Approve" type="object" class="btn-primary" invisible="state != 'review'" groups="scidecs_maritime.group_ship_manager"/>
+                    <button name="action_deliver" string="Vessel Delivered" type="object" class="btn-primary" invisible="state != 'fixed' or charter_type == 'voyage'"/>
+                    <button name="action_next_statement" string="Next Hire Statement" type="object" class="btn-primary" invisible="state not in ('on_hire', 'redelivered')"/>
+                    <button name="action_redeliver" string="Vessel Redelivered" type="object" invisible="state != 'on_hire'"/>
+                    <button name="action_close" string="Close" type="object" invisible="state != 'redelivered' and (state != 'fixed' or charter_type != 'voyage')"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state not in ('review', 'fixed', 'cancel')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'review', 'fixed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,review,fixed,on_hire,redelivered,closed" invisible="charter_type == 'voyage'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,review,fixed,closed" invisible="charter_type != 'voyage'"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="New"/></h1></div>
+                    <group>
+                        <group string="Parties">
+                            <field name="direction" readonly="state not in ('draft', 'review')"/>
+                            <field name="charter_type" readonly="state not in ('draft', 'review')"/>
+                            <field name="vessel_id" readonly="state not in ('draft', 'review')"/>
+                            <field name="partner_id" readonly="state not in ('draft', 'review')"/>
+                            <field name="broker_id"/>
+                            <field name="charter_date"/>
+                        </group>
+                        <group string="Hire" invisible="charter_type == 'voyage'">
+                            <field name="currency_id" readonly="state not in ('draft', 'review')"/>
+                            <field name="hire_rate" readonly="state not in ('draft', 'review')"/>
+                            <field name="billing_days"/>
+                            <field name="address_commission_pct" readonly="state not in ('draft', 'review')"/>
+                            <field name="brokerage_pct" readonly="state not in ('draft', 'review')"/>
+                        </group>
+                        <group string="Freight" invisible="charter_type != 'voyage'">
+                            <field name="currency_id" readonly="state not in ('draft', 'review')"/>
+                            <field name="freight_basis" readonly="state not in ('draft', 'review')"/>
+                            <field name="freight_rate" readonly="state not in ('draft', 'review')"/>
+                            <field name="address_commission_pct" readonly="state not in ('draft', 'review')"/>
+                            <field name="brokerage_pct" readonly="state not in ('draft', 'review')"/>
+                        </group>
+                        <group string="Delivery" invisible="charter_type == 'voyage'">
+                            <field name="laycan_from"/>
+                            <field name="laycan_to"/>
+                            <field name="delivery_date"/>
+                            <field name="delivery_port_id"/>
+                            <field name="redelivery_date"/>
+                            <field name="redelivery_port_id"/>
+                            <field name="hired_until"/>
+                        </group>
+                        <group string="Laytime">
+                            <field name="laycan_from" invisible="charter_type != 'voyage'"/>
+                            <field name="laycan_to" invisible="charter_type != 'voyage'"/>
+                            <field name="demurrage_rate"/>
+                            <field name="despatch_rate"/>
+                            <field name="time_bar_days"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Hire Statements" name="statements" invisible="charter_type == 'voyage'">
+                            <field name="statement_ids" readonly="1">
+                                <tree decoration-muted="state == 'cancel'">
+                                    <field name="name"/>
+                                    <field name="period_start"/>
+                                    <field name="period_end"/>
+                                    <field name="days"/>
+                                    <field name="offhire_hours"/>
+                                    <field name="net_hire"/>
+                                    <field name="invoice_status"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Off-Hire" name="offhire" invisible="charter_type == 'voyage'">
+                            <div class="alert alert-warning" role="status" invisible="not unsettled_offhire">
+                                <field name="unsettled_offhire" widget="float_time" class="oe_inline"/> hours are not deducted yet. The next hire statement takes them, also when they were reported late.
+                            </div>
+                            <field name="offhire_ids">
+                                <tree editable="bottom">
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="reason"/>
+                                    <field name="hours"/>
+                                    <field name="note"/>
+                                    <field name="statement_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Voyages" name="voyages">
+                            <field name="voyage_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="load_port_id"/>
+                                    <field name="discharge_port_id"/>
+                                    <field name="commenced"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Terms and Notes" name="note"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_ship_charter_search" model="ir.ui.view">
+        <field name="name">ship.charter.search</field>
+        <field name="model">ship.charter</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vessel_id"/>
+                <field name="partner_id"/>
+                <filter name="out" string="Out" domain="[('direction', '=', 'out')]"/>
+                <filter name="in" string="In" domain="[('direction', '=', 'in')]"/>
+                <separator/>
+                <filter name="review" string="To Approve" domain="[('state', '=', 'review')]"/>
+                <filter name="on_hire" string="On Hire" domain="[('state', '=', 'on_hire')]"/>
+                <group>
+                    <filter name="group_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="group_partner" string="Counterparty" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ship_charter" model="ir.actions.act_window">
+        <field name="name">Charters</field>
+        <field name="res_model">ship.charter</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a charter, out or in</p>
+            <p>Time charters produce hire statements with off-hire and commission. Voyage charters pass freight and demurrage terms to their voyages.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_charter" name="Charters" parent="menu_ship_commercial" action="action_ship_charter" sequence="20"/>
+
+    <!-- Hire statements -->
+    <record id="view_ship_hire_list" model="ir.ui.view">
+        <field name="name">ship.hire.list</field>
+        <field name="model">ship.hire</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="direction" optional="show"/>
+                <field name="vessel_id"/>
+                <field name="partner_id"/>
+                <field name="period_start"/>
+                <field name="period_end"/>
+                <field name="days"/>
+                <field name="offhire_hours" optional="show"/>
+                <field name="net_hire"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="invoice_status" widget="badge" decoration-success="invoice_status == 'paid'" decoration-info="invoice_status == 'posted'"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-muted="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_hire_form" model="ir.ui.view">
+        <field name="name">ship.hire.form</field>
+        <field name="model">ship.hire</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_invoice" string="Create Invoice" type="object" class="btn-primary" invisible="state != 'confirmed' or invoice_status != 'no' or direction != 'out'" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_create_invoice" string="Create Bill" type="object" class="btn-primary" invisible="state != 'confirmed' or invoice_status != 'no' or direction != 'in'" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_create_broker_bill" string="Broker Bill" type="object" invisible="state != 'confirmed' or not brokerage_amount or direction != 'out'" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="action_load_offhire" string="Take Off-Hire" type="object" invisible="state != 'draft'"/>
+                    <button name="%(action_report_hire)d" string="Print" type="action"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state == 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="invoice_status == 'no'"
+                                groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="invoice_status" widget="statinfo" string="Invoice"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Final" invisible="not is_final"/>
+                    <div class="alert alert-warning" role="status" invisible="not open_offhire or state != 'draft'">
+                        The vessel is still off hire. Enter when that ended, then take the off-hire here, or it goes on the next statement.
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="New"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="charter_id" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                            <field name="vessel_id"/>
+                            <field name="direction" invisible="1"/>
+                            <field name="is_final" invisible="1"/>
+                            <field name="open_offhire" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="period_start" readonly="state != 'draft'"/>
+                            <field name="period_end" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="daily_rate" readonly="state != 'draft'"/>
+                            <field name="address_commission_pct" readonly="state != 'draft'"/>
+                            <field name="brokerage_pct" readonly="state != 'draft'"/>
+                            <field name="days"/>
+                            <field name="offhire_hours"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Off-Hire Deducted" name="offhire">
+                            <field name="offhire_ids">
+                                <tree>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="reason"/>
+                                    <field name="hours"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Other Items" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="name" placeholder="For example: bunkers on delivery"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group class="oe_subtotal_footer">
+                        <field name="gross_hire"/>
+                        <field name="offhire_amount"/>
+                        <field name="commission_amount"/>
+                        <field name="other_amount"/>
+                        <field name="net_hire" class="oe_subtotal_footer_separator"/>
+                        <field name="brokerage_amount" invisible="not brokerage_amount"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_ship_hire_search" model="ir.ui.view">
+        <field name="name">ship.hire.search</field>
+        <field name="model">ship.hire</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vessel_id"/>
+                <field name="partner_id"/>
+                <field name="charter_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="out" string="Hire Received" domain="[('direction', '=', 'out')]"/>
+                <filter name="in" string="Hire Paid" domain="[('direction', '=', 'in')]"/>
+                <group>
+                    <filter name="group_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="group_charter" string="Charter" context="{'group_by': 'charter_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_ship_hire" model="ir.actions.act_window">
+        <field name="name">Hire Statements</field>
+        <field name="res_model">ship.hire</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hire statements yet</p>
+            <p>Open a charter that is on hire and press Next Hire Statement. Period, rate, off-hire and commission are filled in for you.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_hire" name="Hire Statements" parent="menu_ship_commercial" action="action_ship_hire" sequence="30"/>
+
+    <!-- Laytime -->
+    <record id="view_ship_laytime_list" model="ir.ui.view">
+        <field name="name">ship.laytime.list</field>
+        <field name="model">ship.laytime</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="voyage_id"/>
+                <field name="port_call_id" optional="show"/>
+                <field name="partner_id"/>
+                <field name="allowed_hours"/>
+                <field name="counted_hours"/>
+                <field name="result" widget="badge" decoration-warning="result == 'demurrage'" decoration-info="result == 'despatch'"/>
+                <field name="agreed_amount"/>
+                <field name="time_bar_date" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="billed" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'agreed'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_laytime_form" model="ir.ui.view">
+        <field name="name">ship.laytime.form</field>
+        <field name="model">ship.laytime</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Send Claim" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_agree" string="Agreed" type="object" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_create_invoice" string="Create Invoice" type="object" class="btn-primary" invisible="state != 'agreed' or billed" groups="scidecs_maritime.group_ship_finance"/>
+                    <button name="%(action_report_laytime)d" string="Print" type="action"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state == 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,agreed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" string="Invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not billed"
+                                groups="account.group_account_readonly,account.group_account_invoice"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="New"/></h1></div>
+                    <group>
+                        <group string="Claim">
+                            <field name="voyage_id" readonly="state != 'draft'"/>
+                            <field name="port_call_id" readonly="state != 'draft'"/>
+                            <field name="side" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                            <field name="time_bar_days"/>
+                            <field name="time_bar_date"/>
+                            <field name="billed" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Terms">
+                            <field name="cargo_qty" readonly="state != 'draft'"/>
+                            <field name="cargo_rate" readonly="state != 'draft'"/>
+                            <field name="allowed_hours" readonly="state != 'draft'"/>
+                            <field name="demurrage_rate" readonly="state != 'draft'"/>
+                            <field name="despatch_rate" readonly="state != 'draft'"/>
+                            <field name="once_on_demurrage" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Statement of Facts" name="facts">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom" decoration-muted="count_pct == 0">
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="name"/>
+                                    <field name="count_pct"/>
+                                    <field name="hours" sum="Hours"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group class="oe_subtotal_footer">
+                        <field name="counted_hours"/>
+                        <field name="balance_hours"/>
+                        <field name="result"/>
+                        <field name="amount"/>
+                        <field name="agreed_amount" readonly="billed" class="oe_subtotal_footer_separator"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_ship_laytime" model="ir.actions.act_window">
+        <field name="name">Laytime</field>
+        <field name="res_model">ship.laytime</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Turn a statement of facts into a claim</p>
+            <p>Enter the time allowed and the events in port. Demurrage or despatch is worked out as you type, with a reminder before the claim is time-barred.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_laytime" name="Laytime" parent="menu_ship_commercial" action="action_ship_laytime" sequence="40"/>
+</odoo>

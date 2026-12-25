@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ship_budget_list" model="ir.ui.view">
+        <field name="name">ship.budget.list</field>
+        <field name="model">ship.budget</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="company_id" column_invisible="1"/>
+                <field name="vessel_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="daily_total"/>
+                <field name="budget_to_date"/>
+                <field name="actual_total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_ship_budget_form" model="ir.ui.view">
+        <field name="name">ship.budget.form</field>
+        <field name="model">ship.budget</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state != 'draft'" groups="scidecs_maritime.group_ship_manager"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state == 'draft'" groups="scidecs_maritime.group_ship_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="vessel_id" readonly="state != 'draft'"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="days_elapsed"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="daily_total"/>
+                            <field name="budget_to_date"/>
+                            <field name="actual_total"/>
+                            <field name="unmapped_cost"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <tree editable="bottom">
+                            <field name="category_id"/>
+                            <field name="daily_amount" sum="Per Day"/>
+                            <field name="budget_to_date" sum="Budget"/>
+                            <field name="actual" sum="Actual"/>
+                            <field name="variance" sum="Left"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </tree>
+                    </field>
+                    <p class="text-muted">Actual cost comes from posted entries of the vessel, on the accounts listed under Configuration, Cost Categories.</p>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_ship_budget" model="ir.actions.act_window">
+        <field name="name">Vessel Budgets</field>
+        <field name="res_model">ship.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Budget the running cost of a vessel per day</p>
+            <p>First link your expense accounts to the cost categories. The actual cost then follows your posted bills.</p>
+        </field>
+    </record>
+    <menuitem id="menu_ship_budget" name="Budgets" parent="menu_ship_finance" action="action_ship_budget" sequence="10"/>
+
+    <record id="view_ship_cost_category_list" model="ir.ui.view">
+        <field name="name">ship.cost.category.list</field>
+        <field name="model">ship.cost.category</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="account_ids" widget="many2many_tags"/></tree>
+        </field>
+    </record>
+    <record id="action_ship_cost_category" model="ir.actions.act_window">
+        <field name="name">Cost Categories</field>
+        <field name="res_model">ship.cost.category</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <menuitem id="menu_ship_cost_category" name="Cost Categories" parent="menu_ship_config" action="action_ship_cost_category" sequence="40" groups="scidecs_maritime.group_ship_finance"/>
+
+    <!-- Cut-off -->
+    <record id="view_ship_cutoff_form" model="ir.ui.view">
+        <field name="name">ship.cutoff.form</field>
+        <field name="model">ship.cutoff</field>
+        <field name="arch" type="xml">
+            <form string="Revenue Cut-Off">
+                <p class="text-muted">
+                    Freight is spread evenly from the first loading to the last discharge, hire over its period. The difference with what you
+                    invoiced up to the date is posted, and reversed the next day. Agree this method with your auditor first. Costs are not included.
+                </p>
+                <group>
+                    <group><field name="date"/><field name="company_id" groups="base.group_multi_company"/></group>
+                    <group><field name="total" invisible="not computed"/><field name="computed" invisible="1"/><field name="currency_id" invisible="1"/></group>
+                </group>
+                <field name="line_ids" invisible="not computed">
+                    <tree>
+                        <field name="name"/>
+                        <field name="vessel_id"/>
+                        <field name="earned"/>
+                        <field name="billed"/>
+                        <field name="gap"/>
+                        <field name="adjustment" sum="Total"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="company_currency_id" column_invisible="1"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button name="action_compute" string="Preview" type="object" class="btn-primary" invisible="computed"/>
+                    <button name="action_post" string="Post Entry and Reversal" type="object" class="btn-primary" invisible="not computed"
+                            confirm="This posts one entry on the chosen date and its reversal on the next day. Continue?"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_ship_cutoff" model="ir.actions.act_window">
+        <field name="name">Revenue Cut-Off</field>
+        <field name="res_model">ship.cutoff</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_ship_cutoff" name="Revenue Cut-Off" parent="menu_ship_finance" action="action_ship_cutoff" sequence="20"/>
+
+    <record id="view_ship_move_list" model="ir.ui.view">
+        <field name="name">account.move.list.ship</field>
+        <field name="model">account.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <tree create="0">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="ship_kind"/>
+                <field name="ship_vessel_id"/>
+                <field name="ship_voyage_id" optional="hide"/>
+                <field name="date"/>
+                <field name="amount_total_in_currency_signed" string="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" invisible="state != 'posted'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_ship_moves" model="ir.actions.act_window">
+        <field name="name">Maritime Invoices and Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('ship_kind', '!=', False)]</field>
+        <field name="view_id" ref="view_ship_move_list"/>
+        <field name="context">{'create': False}</field>
+    </record>
+    <menuitem id="menu_ship_moves" name="Invoices and Bills" parent="menu_ship_finance" action="action_ship_moves" sequence="30"/>
+
+    <record id="view_ship_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.ship</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Maritime" string="Maritime" name="scidecs_maritime" groups="scidecs_maritime.group_ship_manager">
+                    <block title="Accounting">
+                        <setting string="Fuel in stock" help="With an account here, bunkers lifted go to it and fuel used moves to the voyage when you post it. Empty: bunkers are a cost of the voyage when billed." company_dependent="1">
+                            <field name="ship_bunker_account_id"/>
+                        </setting>
+                        <setting string="Revenue cut-off" help="Accounts for freight and hire earned but not invoiced, and invoiced but not earned." company_dependent="1">
+                            <div><label for="ship_accrued_account_id" string="Accrued" class="me-2"/><field name="ship_accrued_account_id"/></div>
+                            <div><label for="ship_deferred_account_id" string="Deferred" class="me-2"/><field name="ship_deferred_account_id"/></div>
+                        </setting>
+                        <setting string="Journal" help="For fuel used and cut-off entries. Empty: the first miscellaneous journal." company_dependent="1">
+                            <field name="ship_journal_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_ship_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'scidecs_maritime'}</field>
+    </record>
+    <menuitem id="menu_ship_settings" name="Settings" parent="menu_ship_config" action="action_ship_settings" sequence="1" groups="base.group_system"/>
+</odoo>
