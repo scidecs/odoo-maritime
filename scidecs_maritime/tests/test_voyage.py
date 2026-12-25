@@ -95,6 +95,30 @@ class TestVoyage(ShipCommon):
         with self.assertRaises(UserError):
             self._bunker(voyage, kind="lift", quantity=10, date=dt("2026-01-06 00:00"))
 
+    def test_survey_loss_shows_a_minus_and_changes_nothing_else(self):
+        voyage = self.make_voyage()
+        lift = self._bunker(voyage, kind="lift", quantity=100, price=500, date=dt("2026-01-01 00:00"))
+        loss = self._bunker(voyage, kind="survey", quantity=-10, date=dt("2026-01-02 00:00"))
+        gain = self._bunker(voyage, kind="survey", quantity=4, date=dt("2026-01-03 00:00"))
+        use = self._bunker(voyage, kind="use", quantity=20, date=dt("2026-01-04 00:00"))
+        self.assertEqual((lift | loss | gain | use).sorted("date").mapped("shown_value"), [50000, -5000, 2000, 10000])
+        self.assertEqual((loss.used_value, loss.rob_after), (5000, 90))
+        self.assertEqual((use.used_value, voyage.bunker_cost), (10000, 10000), "Average price and voyage cost stay the same")
+        use.action_draft()
+        loss.action_draft()
+        self.assertEqual(loss.shown_value, 0)
+
+    def test_result_tab_shows_costs_with_a_minus(self):
+        voyage = self.make_voyage(other_cost=300)
+        self._bunker(voyage, kind="lift", quantity=100, price=500, date=dt("2026-01-01 00:00"))
+        self._bunker(voyage, kind="use", quantity=10, date=dt("2026-01-02 00:00"))
+        self.env["ship.port.cost"].create({
+            "voyage_id": voyage.id, "port_id": self.port_a.id, "agent_id": self.partner_b.id,
+            "line_ids": [(0, 0, {"product_id": self.env.ref(M + "product_port_dues").id, "proforma": 1000})]})
+        shown = (voyage.commission_shown, voyage.brokerage_shown, voyage.bunker_cost_shown, voyage.port_cost_shown)
+        self.assertEqual(shown, (-2500, -1000, -5000, -1000))
+        self.assertAlmostEqual(voyage.gross_freight + sum(shown) - voyage.other_cost, voyage.result)
+
     def test_bunker_accounting_both_ways(self):
         voyage = self.make_voyage()
         lift = self._bunker(voyage, kind="lift", quantity=100, price=500, date=dt("2026-01-01 00:00"), supplier_id=self.partner_b.id)

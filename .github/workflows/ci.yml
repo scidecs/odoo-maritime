@@ -81,3 +81,18 @@ jobs:
           if grep -qE " (ERROR|CRITICAL) " odoo.log; then echo "--- end of log"; tail -80 odoo.log | cut -c1-400; exit 1; fi
           if grep -qE "scidecs_maritime.*skipped|websocket-client module is not installed" odoo.log; then echo "ERROR: a test was skipped"; exit 1; fi
           grep -qE "0 failed, 0 error\(s\) of [1-9][0-9]* tests" odoo.log
+      - name: Print the PDF documents and read them back
+        env:
+          PGPASSWORD: odoo
+        run: |
+          if [ ! -f src/scripts/pdf_check.py ]; then exit 0; fi
+          curl -sSfLo wkhtmltox.deb https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_amd64.deb
+          sudo apt-get install -y -qq ./wkhtmltox.deb poppler-utils tesseract-ocr > /dev/null
+          wkhtmltopdf --version
+          DB="--addons-path=odoo/addons,addons --db_host=localhost --db_user=odoo --db_password=odoo -d ci"
+          python odoo/odoo-bin $DB --http-port=8069 --max-cron-threads=0 --log-level=warn > server.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:8069/web/login > /dev/null && break; sleep 2; done
+          python odoo/odoo-bin shell $DB --no-http --log-level=warn < src/scripts/pdf_check.py > pdf.log 2>&1 && ok=1 || ok=0
+          grep "PDF CHECK" pdf.log || true
+          if [ $ok = 0 ]; then tail -40 pdf.log; tail -20 server.log; exit 1; fi
+          test "$(grep -c "prints complete" pdf.log)" = 2
