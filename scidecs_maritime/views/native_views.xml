@@ -89,7 +89,7 @@
         <field name="model">maintenance.request</field>
         <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
         <field name="arch" type="xml">
-            <field name="name" position="after"><field name="ship_vessel_id" optional="show" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/></field>
+            <field name="name" position="after"><field name="ship_vessel_id" readonly="1" optional="show" groups="scidecs_maritime.group_ship_onboard,scidecs_maritime.group_ship_office"/></field>
         </field>
     </record>
     <record id="view_request_search_ship" model="ir.ui.view">
