@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 (December 2026)
+
+- After an install or upgrade from Apps, an administrator can leave an email or phone number for update alerts and set-up help. It is asked once and can be skipped
+- New banner on the store page
+
 ## 1.0.1 (December 2026)
 
 Clearer screens. Amounts, invoices, posted entries and printed statements stay the same.
