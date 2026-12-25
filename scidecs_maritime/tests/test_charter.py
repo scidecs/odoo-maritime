@@ -18,6 +18,7 @@ class TestCharter(ShipCommon):
         self.assertEqual(statement.commission_amount, 3625)
         self.assertEqual(statement.net_hire, 141375)
         self.assertEqual(statement.brokerage_amount, 1812.5)
+        self.assertEqual((statement.offhire_shown, statement.commission_shown), (-5000, -3625), "Deductions show a minus sign")
         with self.assertRaises(UserError):
             statement.action_create_invoice()
         statement.action_confirm()
