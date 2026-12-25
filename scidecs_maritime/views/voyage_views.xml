@@ -12,12 +12,12 @@
                 <field name="cargo" optional="hide"/>
                 <field name="load_port_id"/>
                 <field name="discharge_port_id"/>
-                <field name="commenced"/>
-                <field name="days" optional="show"/>
-                <field name="result" optional="show"/>
-                <field name="tce" invisible="state == 'underway'" optional="show"/>
+                <field name="commenced" options="{'show_time': False}"/>
+                <field name="days" optional="hide"/>
+                <field name="result" invisible="state == 'planned' or not commenced" optional="show"/>
+                <field name="tce" invisible="state in ('planned', 'underway') or not days" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
-                <field name="state" widget="badge" decoration-info="state == 'underway'" decoration-success="state in ('completed', 'closed')" decoration-muted="state == 'cancel'"/>
+                <field name="state" widget="badge" width="110px" decoration-info="state == 'underway'" decoration-success="state in ('completed', 'closed')" decoration-muted="state == 'cancel'"/>
             </tree>
         </field>
     </record>
@@ -79,7 +79,7 @@
                                     <field name="purpose"/>
                                     <field name="eta" optional="show"/>
                                     <field name="arrived"/>
-                                    <field name="nor_tendered" optional="show"/>
+                                    <field name="nor_tendered" optional="hide"/>
                                     <field name="berthed" optional="hide"/>
                                     <field name="ops_start" optional="show"/>
                                     <field name="ops_end" optional="show"/>
@@ -114,7 +114,7 @@
                                     <field name="grade"/>
                                     <field name="quantity"/>
                                     <field name="rob_after" string="On Board"/>
-                                    <field name="used_value"/>
+                                    <field name="shown_value" string="Value"/>
                                     <field name="company_currency_id" column_invisible="1"/>
                                     <field name="state" widget="badge"/>
                                 </tree>
@@ -138,14 +138,16 @@
                             <group>
                                 <group string="From This Voyage's Records">
                                     <field name="gross_freight"/>
-                                    <field name="commission_amount"/>
-                                    <field name="brokerage_amount"/>
+                                    <field name="commission_shown" string="Address Commission"/>
+                                    <field name="brokerage_shown" string="Brokerage"/>
                                     <field name="laytime_amount"/>
-                                    <field name="bunker_cost"/>
-                                    <field name="port_cost"/>
-                                    <field name="other_cost"/>
-                                    <field name="result" class="fw-bold"/>
-                                    <field name="tce" class="fw-bold" invisible="state == 'underway'"/>
+                                    <field name="bunker_cost_shown" string="Bunkers Used"/>
+                                    <field name="port_cost_shown" string="Port Cost"/>
+                                    <label for="other_cost"/>
+                                    <div class="d-flex"><span class="me-1" invisible="not other_cost">-</span><field name="other_cost"/></div>
+                                    <field name="result" class="fw-bold" invisible="state == 'planned' or not commenced"/>
+                                    <field name="tce" class="fw-bold" invisible="state in ('planned', 'underway') or not days"/>
+                                    <div class="text-muted" colspan="2" invisible="state != 'planned'">The voyage result shows once the voyage has commenced.</div>
                                     <div class="text-muted" colspan="2" invisible="state != 'underway'">So far. The TCE per day shows when the voyage is completed.</div>
                                 </group>
                                 <group>
@@ -334,7 +336,7 @@
                 <field name="quantity"/>
                 <field name="price" invisible="kind != 'lift'" optional="show"/>
                 <field name="rob_after" string="On Board"/>
-                <field name="used_value" optional="show"/>
+                <field name="shown_value" string="Value" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_currency_id" column_invisible="1"/>
                 <field name="booked" string="Booked" optional="show" groups="scidecs_maritime.group_ship_finance"/>
@@ -378,7 +380,7 @@
                             <field name="currency_id" readonly="state != 'draft'" invisible="kind == 'use'"/>
                             <field name="supplier_id" readonly="state != 'draft'" invisible="kind != 'lift'"/>
                             <field name="rob_after" invisible="state == 'draft'"/>
-                            <field name="used_value" invisible="state == 'draft'"/>
+                            <field name="shown_value" string="Value" invisible="state == 'draft'"/>
                         </group>
                     </group>
                 </sheet>

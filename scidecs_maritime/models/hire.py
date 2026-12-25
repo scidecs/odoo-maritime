@@ -45,6 +45,9 @@ class ShipHire(models.Model):
     other_amount = fields.Monetary(string="Other Items Total", compute="_compute_amounts", store=True)
     net_hire = fields.Monetary(string="Net Hire", compute="_compute_amounts", store=True, tracking=True)
     brokerage_amount = fields.Monetary(string="Brokerage", compute="_compute_amounts", store=True)
+    # For the form only: the same amounts with a minus sign, so that the column adds up to the net hire.
+    offhire_shown = fields.Monetary(string="Off-Hire Deduction", compute="_compute_shown")
+    commission_shown = fields.Monetary(string="Address Commission Deduction", compute="_compute_shown")
 
     state = fields.Selection([("draft", "Draft"), ("confirmed", "Confirmed"), ("cancel", "Cancelled")],
                              string="Status", default="draft", required=True, readonly=True, copy=False, tracking=True)
@@ -69,6 +72,12 @@ class ShipHire(models.Model):
             rec.brokerage_amount = cur.round(base * rec.brokerage_pct / 100.0)
             rec.other_amount = sum(rec.line_ids.mapped("amount"))
             rec.net_hire = base - rec.commission_amount + rec.other_amount
+
+    @api.depends("offhire_amount", "commission_amount")
+    def _compute_shown(self):
+        for rec in self:
+            rec.offhire_shown = 0.0 - rec.offhire_amount
+            rec.commission_shown = 0.0 - rec.commission_amount
 
     @api.depends("move_ids.state", "move_ids.payment_state")
     def _compute_invoice_status(self):

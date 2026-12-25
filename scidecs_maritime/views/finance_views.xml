@@ -47,10 +47,10 @@
                     <field name="line_ids" readonly="state != 'draft'">
                         <tree editable="bottom">
                             <field name="category_id"/>
-                            <field name="daily_amount" sum="Per Day"/>
-                            <field name="budget_to_date" sum="Budget"/>
-                            <field name="actual" sum="Actual"/>
-                            <field name="variance" sum="Left"/>
+                            <field name="daily_amount" sum="Per Day" width="130px"/>
+                            <field name="budget_to_date" sum="Budget" width="150px"/>
+                            <field name="actual" sum="Actual" width="150px"/>
+                            <field name="variance" sum="Left" width="150px"/>
                             <field name="currency_id" column_invisible="1"/>
                         </tree>
                     </field>
@@ -106,7 +106,7 @@
                         <field name="earned"/>
                         <field name="billed"/>
                         <field name="gap"/>
-                        <field name="adjustment" sum="Total"/>
+                        <field name="adjustment" sum="Total" width="170px"/>
                         <field name="currency_id" column_invisible="1"/>
                         <field name="company_currency_id" column_invisible="1"/>
                     </tree>

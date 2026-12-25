@@ -114,9 +114,9 @@
                 <field name="charter_type"/>
                 <field name="vessel_id"/>
                 <field name="partner_id"/>
-                <field name="hire_rate" optional="show"/>
+                <field name="hire_rate" invisible="charter_type == 'voyage'" optional="show"/>
                 <field name="delivery_date" optional="show"/>
-                <field name="hired_until" optional="show"/>
+                <field name="hired_until" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="state" widget="badge" decoration-info="state in ('fixed', 'on_hire')" decoration-warning="state == 'review'" decoration-success="state == 'closed'" decoration-muted="state == 'cancel'"/>
             </tree>
@@ -190,7 +190,7 @@
                                     <field name="period_start"/>
                                     <field name="period_end"/>
                                     <field name="days"/>
-                                    <field name="offhire_hours"/>
+                                    <field name="offhire_hours" width="120px"/>
                                     <field name="net_hire"/>
                                     <field name="invoice_status"/>
                                     <field name="currency_id" column_invisible="1"/>
@@ -358,8 +358,8 @@
                     </notebook>
                     <group class="oe_subtotal_footer">
                         <field name="gross_hire"/>
-                        <field name="offhire_amount"/>
-                        <field name="commission_amount"/>
+                        <field name="offhire_shown" string="Off-Hire"/>
+                        <field name="commission_shown" string="Address Commission"/>
                         <field name="other_amount"/>
                         <field name="net_hire" class="oe_subtotal_footer_separator"/>
                         <field name="brokerage_amount" invisible="not brokerage_amount"/>
